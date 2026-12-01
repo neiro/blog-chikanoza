@@ -4,7 +4,7 @@
   "description": "Personal website and blog of Vyacheslav Redkin.",
   "type": "module",
   "engines": {
-    "node": "^24.23.0 || >=26.14.0"
+    "node": "^24.22.1 || >=26.14.0"
   },
   "scripts": {
     "dev": "astro dev",
