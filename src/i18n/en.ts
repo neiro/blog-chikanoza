@@ -40,27 +40,6 @@ Containerizing services with Docker and Compose. <br />
 Designing systems with performance, observability, and long-term support in mind. <br />
 (Also: making sure “temporary” solutions don’t become permanent… too often.)`,
     },
-    skills: {
-      title: 'Skills & focus areas',
-      subtitle: 'Stuff I actually use and care about in real projects (not just in tweets).',
-      items: [
-        {
-          title: '.NET & C#',
-          description: 'Modern backend development with performance and clean architecture in mind.',
-        },
-        { title: 'APIs & Security', description: 'JWT, API keys, access control, logging, and sane boundaries.' },
-        { title: 'Databases', description: 'PostgreSQL modeling, indexing, migrations, and practical optimization.' },
-        { title: 'Docker', description: 'Containerized dev and reliable self-hosted environments.' },
-        { title: 'Messaging', description: 'Kafka/RabbitMQ for async workflows and event-driven systems.' },
-        { title: 'Redis', description: 'Caching, streams/sets, pipelines — fast data when it matters.' },
-        { title: 'System design', description: 'Failure modes, scalability, and operations (the real world part).' },
-        {
-          title: 'Self-hosting',
-          description: 'Home lab: backups, media, monitoring, automation — without “please subscribe”.',
-        },
-        { title: 'Pragmatism', description: 'Simple solutions that survive production and future-you.' },
-      ],
-    },
     portfolio: {
       title: 'Selected projects',
       subtitle: 'A mix of professional work, personal projects, and infrastructure experiments.',
@@ -88,55 +67,48 @@ Designing systems with performance, observability, and long-term support in mind
     title: 'About me <br /><span class="text-accent dark:text-white">Vyacheslav Redkin</span>',
     subtitle:
       'I build backend systems, APIs, and self-hosted platforms — the kind that keep working after launch, when real traffic and real users show up. I care about clarity, reliability, and long-term maintenance more than short-term hacks. I also write travel notes and field diaries — cities at night, the small details, and the “how it actually felt” parts.',
+    toolsTitle: 'Tools I use',
     workTitle: 'What I work on',
-    workSubtitle: 'Backend, platform, and infrastructure work that stays boring in production.',
     workItems: [
       {
-        title: 'Backend services',
-        description: 'Designing and building APIs and services with clean architecture and predictable performance.',
-        icon: 'tabler:server',
+        title: 'Online retail',
+        description:
+          'I work on the shopping cart, checkout and order pickup. I also handle payments through Russia’s Faster Payments System (SBP) and reconcile them with the accounting system.',
       },
       {
-        title: 'Platform & self-hosting',
-        description: 'Dockerized environments, backups, monitoring, and systems you can actually operate.',
-        icon: 'tabler:cloud-cog',
+        title: 'Wholesale portal and API',
+        description:
+          'I work on the wholesale site and its API. Customers can search for products, check prices and stock, and place and track orders from their own business software.',
       },
       {
-        title: 'Messaging & data',
-        description: 'PostgreSQL, Redis, Kafka/RabbitMQ — data that stays fast and consistent.',
-        icon: 'tabler:database',
-      },
-    ],
-    focusItems: [
-      {
-        title: 'Security & access',
-        description: 'JWT, API keys, access control, and sensible boundaries.',
-        icon: 'tabler:shield-check',
+        title: 'Marketplaces and order management',
+        description:
+          'I build catalog and search features for offers from multiple sellers. I also work on order processing, from recalculating totals to keeping statuses in sync.',
       },
       {
-        title: 'Observability',
-        description: 'Logs, metrics, and traces so failures are polite and explain themselves.',
-        icon: 'tabler:activity',
+        title: 'Integrations',
+        description:
+          'I connect supplier systems, marketplaces and internal services. The interesting bit is how to retry a request when it went through but the reply never made it back. The customer still only placed one order.',
       },
       {
-        title: 'Automation',
-        description: 'Repeatable deploys, reliable environments, and less “works on my machine.”',
-        icon: 'tabler:robot',
+        title: 'Legacy systems',
+        description:
+          'I keep older applications and databases running while upgrading them a piece at a time. In places it’s a lot like restoring a historic building while it’s still open to the public.',
       },
       {
-        title: 'System design',
-        description: 'Failure modes, scaling plans, and long-term maintenance.',
-        icon: 'tabler:git-branch',
+        title: 'DevOps and releases',
+        description:
+          'I set up and maintain development, test and production environments. I automate builds and deployments and have a rollback ready before a release. Afterwards I’m usually busy.',
       },
       {
-        title: 'Pragmatism',
-        description: 'Simple beats clever — future‑me should understand it.',
-        icon: 'tabler:tool',
+        title: 'Operations',
+        description:
+          'I run servers, databases and message queues, set up monitoring and backups, investigate incidents and get services back online.',
       },
       {
-        title: 'Occasional frontend',
-        description: 'Nuxt 3 when a project needs a clean, modern UI.',
-        icon: 'tabler:layout',
+        title: 'Team support and mentoring',
+        description:
+          'I help developers find their way around the system, review code and work through tricky problems with them. I show them how to trace a request from the website to the database and find out where it went wrong.',
       },
     ],
     howTitle: 'How I work',

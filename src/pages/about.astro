@@ -81,24 +81,30 @@ const stories = [
       <h2 class="section-title">{ru ? 'Работа и проекты' : 'Work and projects'}</h2>
       <p>
         {ru
-          ? 'Пишу на C# под .NET. Делал, к примеру, платформу, где несколько сервисов обмениваются сообщениями, а кто куда имеет право лезть и с каким ключом, решается в одном месте.'
-          : 'I write C# on .NET. I built a platform where several services talk to each other and one central service decides which API key gets you in where.'}
+          ? 'Если коротко, я программист. Если чуть подлиннее, то я ещё и выпускаю то, что мы с коллегами написали, и отвечаю за то, как оно дальше живёт.'
+          : 'The short answer is that I’m a programmer. The slightly longer answer is that I also ship what my team and I build and keep it running.'}
       </p>
       <p>
         {ru
           ? 'Дома у меня тоже сервер. Тут, кстати, выяснить, какой умник всё это настроил, гораздо проще. А вот высказать ему в лицо всё, что я про него думаю, без зеркала затруднительно.'
           : 'I run a server at home, too. Much easier to track down the genius who set it all up. Telling him what I think of him, face to face, does require a mirror.'}
       </p>
+      <details>
+        <summary>{aboutPage.toolsTitle}</summary>
+        <p class="text-balance">
+          C#, .NET, SQL&nbsp;Server, PostgreSQL, Redis, Kafka, RabbitMQ, Linux, Docker, GitLab&nbsp;CI/CD, Nuxt&nbsp;3,
+          Astro.
+        </p>
+      </details>
       {[
-        { title: ru ? 'С чем работаю' : 'Tools I use', items: home.skills.items },
-        { title: aboutPage.workTitle, items: [...aboutPage.workItems, ...aboutPage.focusItems] },
+        { title: aboutPage.workTitle, items: aboutPage.workItems },
         { title: aboutPage.howTitle, items: aboutPage.howItems },
       ].map((section) => (
         <details>
           <summary>{section.title}</summary>
-          {section.items.map((item) => (
+          {section.items.map(({ title, description }) => (
             <p>
-              <strong>{item.title}.</strong> <span set:html={item.description} />
+              <strong>{title}.</strong> {description}
             </p>
           ))}
         </details>
