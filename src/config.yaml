@@ -12,9 +12,8 @@ metadata:
     default: Vyacheslav Redkin
     template: '%s — Vyacheslav Redkin'
   description: >
-    Backend / Platform Engineer.
-    Building APIs, distributed systems, and self-hosted infrastructure.
-    .NET, PostgreSQL, Docker, Kafka, and pragmatic system design.
+    Vyacheslav Redkin’s personal journal. Family trips, old friends, a half-built sauna
+    and the occasional server that needs my undivided attention.
   robots:
     index: true
     follow: true

@@ -25,7 +25,11 @@ const ogLocale = getOpenGraphLocale(locale);
 const titleTemplate = ignoreTitleTemplate ? '%s' : (METADATA?.title?.template ?? '%s');
 const pageTitle = title ?? METADATA?.title?.default ?? SITE?.name ?? '';
 const resolvedTitle = titleTemplate.replace('%s', pageTitle);
-const resolvedDescription = description ?? METADATA?.description;
+const resolvedDescription =
+  description ??
+  (locale === 'ru'
+    ? 'Личный блог Вячеслава Редькина. Семейные поездки, друзья, дача и сервачок, который периодически требует к себе всё моё внимание.'
+    : METADATA?.description);
 const resolvedRobots = {
   index: robots.index ?? METADATA?.robots?.index ?? true,
   follow: robots.follow ?? METADATA?.robots?.follow ?? true,

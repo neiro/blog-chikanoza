@@ -142,9 +142,16 @@ Designing systems with performance, observability, and long-term support in mind
     howTitle: 'How I work',
     howSubtitle: 'I care about the full lifecycle: deployment, monitoring, backups, and staying sane at 3 AM.',
     howItems: [
-      { title: 'Clarity over clever', description: 'Readable, maintainable systems that won’t confuse future‑me.' },
-      { title: 'Reliability first', description: 'Design for failure, add guardrails, and make ops predictable.' },
-      { title: 'Ownership mindset', description: 'If it breaks, it should break politely with logs and metrics.' },
+      {
+        title: 'Documentation',
+        description:
+          'If I’m the only one who knows how to start it, I’m your single point of failure. And I’m on holiday.',
+      },
+      {
+        title: 'Backups',
+        description: 'Keep the database and its backup on the same drive and you only have to pay for one funeral.',
+      },
+      { title: 'Logs', description: '“An error occurred.” Thanks, I’m awake now. Which one?' },
     ],
     lifeTitle: 'Outside of work',
     lifeSubtitle: 'Family, travel, night cities, and the kind of hobbies that don’t require a subscription.',
@@ -185,7 +192,7 @@ Designing systems with performance, observability, and long-term support in mind
     title: "Let's connect",
     formTitle: 'Drop me a message',
     formSubtitle:
-      'If you have a project, a question, or just want to say hi — feel free to reach out. I read everything.',
+      'If you were there and remember it differently, drop me a line. While we still have eyewitnesses, I can make corrections. After that it’s local history.',
     nameLabel: 'Name',
     emailLabel: 'Email',
     messageLabel: 'Message',

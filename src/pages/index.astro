@@ -14,8 +14,8 @@ const posts = await findLatestPosts({ count: 3, locale });
 const blog = getLocaleBlogPermalink(locale);
 const title = ru ? 'Личный блог Вячеслава Редькина' : 'Personal journal';
 const description = ru
-  ? 'С женой в Сеул, к Ване в Сургут, на выходные на дачу. Путевые заметки, фотографии и иногда про работу.'
-  : 'Seoul with my wife, Surgut for a friend’s birthday, weekends at the dacha. Travel notes, photos and the occasional story about work.';
+  ? 'Личный блог Вячеслава Редькина. Как мы с женой ездили к дочке в Корею, к Ване в Сургут и как я до сих пор строю баню.'
+  : 'Vyacheslav Redkin’s journal. My wife and I went to Korea to see our daughter and to Surgut for a friend’s birthday. Meanwhile, I’m still building that sauna.';
 ---
 
 <Layout metadata={{ title, description, ignoreTitleTemplate: ru }}>
@@ -34,8 +34,8 @@ const description = ru
         </h1>
         <p>
           {ru
-            ? 'С женой в Сеул, к Ване на 45-летие в Сургут, в выходные на дачу. А баню я, видимо, строю для правнуков.'
-            : 'Seoul with my wife, Surgut for Vanya’s 45th, weekends at the dacha. At this rate, my great-grandkids will get first dibs on the sauna.'}
+            ? 'Полез тут в метрические книги, родословную свою покопать. Родился, женился, помер. Смотрю, у меня из трёх пунктов два уже выполнено. Решил кое-чего между вторым и третьим дописать.'
+            : 'I’ve been digging through old parish records. Born, married, died. Hang on, I’ve already ticked two of those boxes. Thought I’d fill in a few details before someone else ticks the third.'}
         </p>
         <div class="actions">
           <Button href={blog} variant="primary" icon="tabler:arrow-right">
@@ -63,12 +63,12 @@ const description = ru
       </div>
     </section>
     <section id="about" class="chapter profile">
-      <h2 class="section-title">{ru ? 'А по будням?' : 'On weekdays?'}</h2>
+      <h2 class="section-title">{ru ? 'А работаешь ты кем?' : 'So what do you do?'}</h2>
       <div id="resume">
         <p>
           {ru
-            ? 'Пишу на C#, занимаюсь бэкендом и инфраструктурой. Дома тоже есть сервер. Как выяснилось, одного места работы мне мало.'
-            : 'I build backends and infrastructure in C#. I run a server at home, too. Apparently one job wasn’t enough.'}
+            ? 'Программистом. Пишу на C#. Как-то весь день поднимал упавший сервачок с MS SQL. Сел вечером, думаю, а что я сегодня нового сделал? Ничего. Старое не сдохло.'
+            : 'I’m a programmer. Mostly C#. I once spent an entire day getting a SQL Server box back on its feet. Sat down that evening and thought, what did I build today? Nothing. The old stuff didn’t die.'}
         </p>
         <a class="text-link" id="portfolio" href={getLocalePermalink(locale, '/about') + '#work'}>
           {ru ? 'Опыт и проекты' : 'Work and projects'} <Icon name="tabler:arrow-right" width={18} height={18} />

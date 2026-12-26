@@ -7,35 +7,49 @@ const locale = getLocaleFromUrl(Astro.url);
 const ru = locale === 'ru';
 const dict = getDictionary(locale);
 const { home, aboutPage } = dict;
-const intro = ru
-  ? 'Я Вячеслав Редькин. Муж, отец, программист. Пишу тут, чтобы потом вспомнить, как оно было.'
-  : 'I’m Vyacheslav Redkin. Husband, dad, programmer. I write things down here so I can remember how they actually happened.';
+const description = ru
+  ? 'Я Вячеслав Редькин. Тут про нас с женой, дочку в Корее, друзей и дачу. Ниже про то, чем я за всё это плачу.'
+  : 'I’m Vyacheslav Redkin. A few stories about my wife, our daughter in Korea, my friends and the dacha. My day job is further down.';
 const stories = [
-  { slug: '29-11-2025', label: ru ? 'День с дочерью в Сеуле' : 'A day with my daughter in Seoul' },
-  { slug: '16-10-2026', label: ru ? 'С женой в Сургут к Ване' : 'A trip to Surgut for Vanya’s birthday' },
+  {
+    slug: '16-10-2026',
+    label: ru ? 'К Ване на 45-летие' : 'Vanya’s 45th birthday',
+    text: ru
+      ? 'Ехали мы к нему в Сургут плацкартом. Мне всю ночь не хватало каких-то 3-5 см, чтобы вытянуть ноги. Я вот чего не пойму. Почему, когда мне будут делать гроб, моим ростом поинтересуются, а пока я ещё этими ногами пользуюсь, всем до лампочки?'
+      : 'We took the overnight train to Surgut. My bunk was about two inches too short. Here’s what I don’t get. The bloke who makes my coffin will want to know how tall I am. While I’m still using my legs, nobody gives a toss.',
+  },
+  {
+    slug: '29-11-2025',
+    label: ru ? 'С дочкой в Сеуле' : 'With our daughter in Seoul',
+    text: ru
+      ? 'Дочке понадобилась канцеляришна. Зашли в Сеуле в магазинчик Daiso. 12 этажей. Я жену с дочерью часа два оттуда выманивал. До сих пор жаба душит, что я себе там всего одну маску для лица взял.'
+      : 'Our daughter needed some stationery. We popped into a little shop in Seoul called Daiso. Twelve floors. Took me two hours to get my wife and daughter out of there. Still kicking myself for buying only one of those face masks.',
+  },
   {
     slug: '11-10-2026',
-    label: ru ? 'Что осталось от яблонь на даче' : 'What happened to the apple trees at the dacha',
+    label: ru ? 'Про яблони' : 'The apple trees',
+    text: ru
+      ? 'На даче строю баню. Фундамент есть, обшивки пока нет. В голове я её уже достроил. А вот яблони спилили, и хоть ты тресни, я до сих пор, когда дачу представляю, вижу её с яблонями.'
+      : 'I’m building a sauna at the dacha. Got the foundation, still no siding. In my head it’s finished. Funny thing is, we had a few apple trees cut down, and every time I picture the place they’re still there.',
   },
 ];
 ---
 
-<Layout metadata={{ title: dict.nav.about, description: intro }}>
+<Layout metadata={{ title: dict.nav.about, description }}>
   <div class="wrap">
     <section class="about">
       <div>
         <h1 class="display">{dict.nav.about}</h1>
-        <p>{intro}</p>
-        <ul>
-          {stories.map(({ slug, label }) => (
-            <li>
-              <a class="text-link" href={getLocalePermalink('ru', slug, 'post')} hreflang="ru">
-                {label}
-                {!ru && ' (RU)'}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p>
+          {ru
+            ? 'Лысый с сумкой - это я, Вячеслав Редькин. Рядом жена. Встречает нас мой корешок Ваня. Ему 45.'
+            : 'I’m Vyacheslav Redkin, the bald one with the bag. That’s my wife next to me. The fellow with his arms wide open is my old friend Vanya. He’s just turned 45.'}
+        </p>
+        <p>
+          {ru
+            ? 'Можно было, конечно, по телефону поздравить. А обнять его как? Телефон поплотнее к уху прижать?'
+            : 'Sure, I could’ve called to wish him a happy birthday. How do you give him a hug, though? Press the phone a bit harder against your ear?'}
+        </p>
       </div>
       <Image
         src={friends}
@@ -50,22 +64,33 @@ const stories = [
         }
       />
     </section>
+    <div class="memories">
+      {stories.map(({ slug, label, text }) => (
+        <article>
+          <h2>
+            <a class="text-link" href={getLocalePermalink('ru', slug, 'post')} hreflang="ru">
+              {label}
+              {!ru && ' (RU)'}
+            </a>
+          </h2>
+          <p>{text}</p>
+        </article>
+      ))}
+    </div>
     <section id="work">
       <h2 class="section-title">{ru ? 'Работа и проекты' : 'Work and projects'}</h2>
-      <div class="columns">
-        <div>
-          <h3>{dict.hero.tagline}</h3>
-          <p set:html={home.experience.description} />
-        </div>
-        <div>
-          <h3>{home.portfolio.item1Title}</h3>
-          <p set:html={home.portfolio.item1Desc} />
-          <h3>{home.portfolio.item2Title}</h3>
-          <p set:html={home.portfolio.item2Desc} />
-        </div>
-      </div>
+      <p>
+        {ru
+          ? 'Пишу на C# под .NET. Делал, к примеру, платформу, где несколько сервисов обмениваются сообщениями, а кто куда имеет право лезть и с каким ключом, решается в одном месте.'
+          : 'I write C# on .NET. I built a platform where several services talk to each other and one central service decides which API key gets you in where.'}
+      </p>
+      <p>
+        {ru
+          ? 'Дома у меня тоже сервер. Тут, кстати, выяснить, какой умник всё это настроил, гораздо проще. А вот высказать ему в лицо всё, что я про него думаю, без зеркала затруднительно.'
+          : 'I run a server at home, too. Much easier to track down the genius who set it all up. Telling him what I think of him, face to face, does require a mirror.'}
+      </p>
       {[
-        { title: home.skills.title, items: home.skills.items },
+        { title: ru ? 'С чем работаю' : 'Tools I use', items: home.skills.items },
         { title: aboutPage.workTitle, items: [...aboutPage.workItems, ...aboutPage.focusItems] },
         { title: aboutPage.howTitle, items: aboutPage.howItems },
       ].map((section) => (
@@ -85,8 +110,7 @@ const stories = [
   </div>
 </Layout>
 <style>
-  .about,
-  .columns {
+  .about {
     display: grid;
     grid-template-columns: 1fr 1.2fr;
     align-items: center;
@@ -111,11 +135,13 @@ const stories = [
   details {
     border-top: 1px solid var(--rule);
   }
-  .columns {
-    align-items: start;
-    margin-block: 2rem;
+  .memories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    padding-bottom: 2rem;
   }
-  h3,
+  .memories h2,
   summary {
     font-size: 1.125rem;
     font-weight: 600;
@@ -129,7 +155,7 @@ const stories = [
   }
   @media (max-width: 47.5rem) {
     .about,
-    .columns {
+    .memories {
       grid-template-columns: 1fr;
       gap: 1.5rem;
     }

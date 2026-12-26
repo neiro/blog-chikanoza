@@ -27,6 +27,13 @@ const ru = locale === 'ru';
       </span>
     )}
   </div>
+  {!title && page.currentPage === 1 && page.data.length > 1 && (
+    <p class="mb-8">
+      {ru
+        ? 'Чем дальше листаю, тем я моложе. Зря, кстати, я так поздно начал писать.'
+        : 'The further I scroll, the younger I get. Really wish I’d started writing sooner.'}
+    </p>
+  )}
   {page.data.length ? <BlogList posts={page.data} locale={locale} /> : <p>{dict.blog.filterEmpty}</p>}
   <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} locale={locale} />
   <a class="text-link" href={getLocaleBlogPermalink(ru ? 'en' : 'ru')} hreflang={ru ? 'en' : 'ru'}>
