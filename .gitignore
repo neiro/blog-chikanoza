@@ -16,6 +16,12 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+.bundle/
+.playwright-cli/
 
 # macOS-specific files
 .DS_Store

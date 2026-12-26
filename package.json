@@ -9,9 +9,13 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/comments/generate-manifest.mjs",
     "preview": "astro preview",
     "astro": "astro",
+    "comments:bundle": "node scripts/comments/bundle.mjs",
+    "comments:test": "npm run comments:bundle && node --test tests/comments/*.test.mjs",
+    "comments:dev": "wrangler dev --config workers/comments/wrangler.jsonc --env preview",
+    "comments:migrate:local": "wrangler d1 migrations apply chikanoza-comments-preview --local --config workers/comments/wrangler.jsonc --env preview",
     "check": "npm run check:astro && npm run check:eslint && npm run check:prettier",
     "check:astro": "astro check",
     "check:eslint": "eslint .",
@@ -25,6 +29,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "astro": "7.5.3",
     "astro-icon": "^1.2.0",
+    "jose": "^6.2.12",
     "limax": "^4.2.3",
     "lodash.merge": "^4.6.2",
     "remark-gfm": "^4.0.1",
@@ -54,11 +59,13 @@
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
     "astro-eslint-parser": "^3.2.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.1",
     "js-yaml": "^5.6.1",
     "mdast-util-to-string": "^4.0.0",
+    "miniflare": "^5.20261012.1-beta",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "reading-time": "^1.5.0",
@@ -68,6 +75,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "unist-util-visit": "^5.2.0",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "wrangler": "^4.151.1"
   }
 }

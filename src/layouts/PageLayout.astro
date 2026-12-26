@@ -10,7 +10,7 @@ import type { MetaData } from '~/types';
 
 export interface Props {
   metadata?: MetaData;
-  languageLinks?: Array<{ text: string; href: string; isActive?: boolean; ariaLabel?: string }>;
+  languageLinks?: Array<{ text: string; href: string; isActive?: boolean; ariaLabel?: string; isAlternate?: boolean }>;
 }
 
 const { metadata, languageLinks: languageLinksProp } = Astro.props;
@@ -21,6 +21,13 @@ const languageLinks = languageLinksProp ?? getLocaleSwitchLinks(Astro.url);
 ---
 
 <Layout metadata={metadata} locale={locale}>
+  <Fragment slot="head">
+    {languageLinksProp
+      ?.filter((link) => link.isAlternate)
+      .map((link) => (
+        <link rel="alternate" hreflang={link.text.toLowerCase()} href={new URL(link.href, Astro.site).href} />
+      ))}
+  </Fragment>
   <slot name="header">
     <Header {...headerData} languageLinks={languageLinks} />
   </slot>

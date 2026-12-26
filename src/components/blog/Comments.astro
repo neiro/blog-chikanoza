@@ -1,0 +1,109 @@
+---
+import type { Post } from '~/types';
+import type { Locale } from '~/i18n';
+interface Props {
+  post: Post;
+  locale: Locale;
+}
+const { post, locale } = Astro.props;
+const enabled = import.meta.env.PUBLIC_COMMENTS_ENABLED === 'true';
+const ru = locale === 'ru';
+---
+
+{enabled && (
+  <section
+    id="comments"
+    class="comments mx-auto max-w-3xl px-6 my-12"
+    data-comments
+    data-post-id={post.translationKey}
+    data-locale={locale}
+    data-site-key={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ''}
+  >
+    <h2 class="text-2xl font-bold mb-6">{ru ? 'Комментарии' : 'Comments'}</h2>
+    <p data-status role="status" aria-live="polite" />
+    <button type="button" data-retry>
+      {ru ? 'Загрузить комментарии' : 'Load comments'}
+    </button>
+    <div data-list />
+    <button type="button" data-more hidden>
+      {ru ? 'Ещё комментарии' : 'Load more'}
+    </button>
+    <label class="my-6" data-translation-options hidden>
+      <input type="checkbox" data-auto-translate />{' '}
+      {ru ? 'Переводить комментарии на русский' : 'Translate comments into English'}
+    </label>
+    <form data-comment-form class="mt-8 space-y-4" hidden>
+      <label class="block">
+        {ru ? 'Имя' : 'Name'}
+        <input name="authorName" required autocomplete="nickname" class="block w-full mt-2" />
+      </label>
+      <label class="block">
+        {ru ? 'Комментарий' : 'Comment'}
+        <textarea name="body" required rows="5" class="block w-full mt-2" />
+      </label>
+      <div class="trap" aria-hidden="true">
+        <label>
+          Website
+          <input name="website" tabindex="-1" autocomplete="off" />
+        </label>
+      </div>
+      <p class="text-sm text-muted">
+        {ru
+          ? 'Имя видно всем. Комментарий появится после проверки. Не указывайте личные данные.'
+          : 'Your name is public. Comments appear after review. Do not include private information.'}
+      </p>
+      <a class="underline" href={ru ? '/ru/privacy/' : '/privacy/'}>
+        {ru ? 'Как хранятся комментарии' : 'How comments are stored'}
+      </a>
+      <div data-challenge />
+      <button type="submit" class="btn btn-primary">
+        {ru ? 'Отправить' : 'Submit'}
+      </button>
+    </form>
+    <noscript>{ru ? 'Для комментариев нужен JavaScript.' : 'JavaScript is required for comments.'}</noscript>
+  </section>
+)}
+<script>
+  import '~/scripts/comments';
+</script>
+<style>
+  .comments input:not([type='checkbox']),
+  .comments textarea {
+    border: 1px solid hsl(220, 12%, 50%);
+    border-radius: 4px;
+    padding: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .comments button {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: 1px solid hsl(220, 12%, 50%);
+    border-radius: 4px;
+  }
+  .comments :focus-visible {
+    outline: 3px solid hsl(215, 85%, 50%);
+    outline-offset: 4px;
+  }
+  .comments :global(article) {
+    padding: 24px 0;
+    border-bottom: 1px solid hsl(220, 12%, 60%);
+    overflow-wrap: anywhere;
+  }
+  .comments :global(article p) {
+    white-space: pre-wrap;
+    margin-top: 12px;
+  }
+  .comments :global(article small) {
+    display: block;
+    margin-top: 8px;
+  }
+  .trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(100%);
+  }
+</style>

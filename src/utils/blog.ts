@@ -2,6 +2,8 @@ import type { PaginateFunction } from 'astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post, Taxonomy } from '~/types';
+import legacyIdentities from '~/data/post-identities.json';
+import { validatePostTranslations, selectPostsByLocale, selectPublishedPosts } from './post-locales';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
 import {
@@ -68,6 +70,8 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
   } = data;
 
   const slug = cleanSlug(id); // cleanSlug(rawSlug.split('/').pop());
+  const identity = translationKey || (legacyIdentities as Record<string, string>)[slug];
+  if (!identity && !draft) throw new Error(`Set a stable translationKey for new post: ${slug}`);
   const publishDate = new Date(rawPublishDate);
   const updateDate = rawUpdateDate ? new Date(rawUpdateDate) : undefined;
 
@@ -108,7 +112,7 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
 
     readingTime: remarkPluginFrontmatter?.readingTime,
     lang: (rawLang ?? contentDefaultLocale) as Locale,
-    translationKey,
+    translationKey: identity,
   };
 };
 
@@ -116,11 +120,7 @@ const load = async function (): Promise<Array<Post>> {
   const posts = await getCollection('post');
   const normalizedPosts = posts.map(async (post) => await getNormalizedPost(post));
 
-  const results = (await Promise.all(normalizedPosts))
-    .sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf())
-    .filter((post) => !post.draft);
-
-  return results;
+  return validatePostTranslations(selectPublishedPosts(await Promise.all(normalizedPosts)), contentDefaultLocale);
 };
 
 let _posts: Array<Post>;
@@ -194,7 +194,7 @@ export const findLatestPosts = async ({ count, locale }: { count?: number; local
 /** */
 export const getStaticPathsBlogList = async ({ paginate, locale }: { paginate: PaginateFunction; locale?: Locale }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
-  const posts = filterPostsByLocale(await fetchPosts(), locale);
+  const posts = selectPostsByLocale(await fetchPosts(), locale);
 
   if (!posts.length) {
     const basePath = localizePath(`/${BLOG_BASE || ''}`, locale ?? contentDefaultLocale);
@@ -256,6 +256,7 @@ export const getStaticPathsBlogPost = async ({ locale }: { locale?: Locale } = {
             ? getLocalePermalink(targetLocale, translation.permalink, 'post')
             : getLocaleBlogPermalink(targetLocale),
           ariaLabel: translation ? undefined : targetLocale === 'ru' ? 'Блог на русском' : 'Blog in English',
+          isAlternate: Boolean(translation),
           isActive: targetLocale === post.lang,
         };
       }),

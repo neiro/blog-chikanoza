@@ -4,6 +4,7 @@ import { Icon } from 'astro-icon/components';
 import Image from '~/components/common/Image.astro';
 import PostTags from '~/components/blog/Tags.astro';
 import SocialShare from '~/components/common/SocialShare.astro';
+import Comments from '~/components/blog/Comments.astro';
 
 import { getLocalePermalink, type Locale, t } from '~/i18n';
 import { getFormattedDate } from '~/utils/utils';
@@ -84,6 +85,7 @@ const { post, url, locale } = Astro.props;
       <SocialShare url={url} text={post.title} class="mt-5 sm:mt-1 align-middle text-gray-500 dark:text-slate-600" />
     </div>
   </article>
+  <Comments post={post} locale={locale ?? 'en'} />
 </section>
 <style>
   .post-title {

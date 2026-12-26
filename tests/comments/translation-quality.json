@@ -1,0 +1,14 @@
+[
+  { "source": "ru", "target": "en", "text": "Хорошо посидели, товарищи!" },
+  { "source": "en", "target": "ru", "text": "We finally made it after a long night on the train." },
+  { "source": "ru", "target": "en", "text": "Ну конечно, три сантиметра места для ног - непозволительная роскошь." },
+  { "source": "en", "target": "ru", "text": "My liver was apparently invited without being consulted." },
+  { "source": "ru", "target": "en", "text": "Ну и погодка в Сургуте, ёлки-палки." },
+  { "source": "en", "target": "ru", "text": "That was a rough trip, but worth it." },
+  { "source": "ru", "target": "en", "text": "Щастливые приехли утром, хоть и неспали толком." },
+  { "source": "en", "target": "ru", "text": "The train was 15 minutes late. See https://example.com/train." },
+  { "source": "ru", "target": "en", "text": "Backend упал, а мы поехали к Ване. 😄" },
+  { "source": "en", "target": "ru", "text": "First line.\nSecond line, with an emoji: 🚂" },
+  { "source": "ru", "target": "en", "text": "ок" },
+  { "source": "en", "target": "ru", "text": "Happy 45th birthday! Please keep `SELECT 1` as code." }
+]

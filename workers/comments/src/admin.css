@@ -1,0 +1,95 @@
+:root {
+  color-scheme: light dark;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: hsl(220, 20%, 15%);
+  background: hsl(220, 15%, 97%);
+}
+* {
+  box-sizing: border-box;
+}
+main {
+  max-width: 768px;
+  margin: 32px auto;
+  padding: 24px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+h1 {
+  font-size: 30px;
+}
+h2 {
+  font-size: 24px;
+}
+section,
+article {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid hsl(220, 12%, 55%);
+  border-radius: 8px;
+}
+label {
+  display: block;
+  margin: 8px 0;
+}
+button,
+select {
+  font: inherit;
+  margin: 4px;
+  padding: 8px 12px;
+  border: 1px solid hsl(220, 12%, 45%);
+  border-radius: 4px;
+  background: hsl(220, 15%, 94%);
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid hsl(215, 85%, 50%);
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+article p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+small {
+  color: hsl(220, 12%, 35%);
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: hsl(220, 15%, 94%);
+    background: hsl(220, 20%, 10%);
+  }
+  button,
+  select {
+    background: hsl(220, 16%, 22%);
+  }
+  small {
+    color: hsl(220, 12%, 75%);
+  }
+}
+@media (max-width: 512px) {
+  main {
+    padding: 12px;
+    margin: 16px auto;
+  }
+  section,
+  article {
+    padding: 16px;
+  }
+}

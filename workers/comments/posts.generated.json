@@ -1,0 +1,220 @@
+{
+  "posts": [
+    {
+      "postId": "christmas-2026",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "С Рождеством, выжившие!",
+          "canonicalPath": "/ru/26-12-2026"
+        },
+        "en": {
+          "title": "Merry Christmas, you survivors!",
+          "canonicalPath": "/26-12-2026-en"
+        }
+      }
+    },
+    {
+      "postId": "gravity-rulebook-2026-11-27",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "А кто согласовал, что пол внизу?",
+          "canonicalPath": "/ru/27-11-2026"
+        },
+        "en": {
+          "title": "Who approved the floor being down?",
+          "canonicalPath": "/27-11-2026-en"
+        }
+      }
+    },
+    {
+      "postId": "november-2026",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Ноябрь. Ягодка с пробегом",
+          "canonicalPath": "/ru/20-11-2026"
+        },
+        "en": {
+          "title": "November. A berry with mileage",
+          "canonicalPath": "/20-11-2026-en"
+        }
+      }
+    },
+    {
+      "postId": "post-16-10-2026",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Расступись, молодёжь. Мы в Сургут",
+          "canonicalPath": "/ru/16-10-2026"
+        }
+      }
+    },
+    {
+      "postId": "post-11-10-2026",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Яблони кончились. Остались столбики",
+          "canonicalPath": "/ru/11-10-2026"
+        }
+      }
+    },
+    {
+      "postId": "post-12-09-2026",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Пятница без детей, дача и ранний осенний тлен",
+          "canonicalPath": "/ru/12-09-2026"
+        }
+      }
+    },
+    {
+      "postId": "server-ms-sql-2026-08-18",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Сервачок, MS SQL и второй год вхождения в курс дела",
+          "canonicalPath": "/ru/18-08-2026"
+        },
+        "en": {
+          "title": "The server, MS SQL, and year two of getting up to speed",
+          "canonicalPath": "/18-08-2026-en"
+        }
+      }
+    },
+    {
+      "postId": "post-06-12-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Китай — финал. Аэроэкспресс, тёплый декабрь и заметки “Тюмень vs Сеул vs Пекин”",
+          "canonicalPath": "/ru/06-12-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-05-12-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Пекин — Guomao, Ванфуцзин, QR-ад в KFC и утка “за галочку”",
+          "canonicalPath": "/ru/05-12-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-04-12-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Пекин — Симатай, Губэй и Луна над Великой стеной",
+          "canonicalPath": "/ru/04-12-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-03-12-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Пекин — Запретный город, тотальный контроль и свинина “порк+”",
+          "canonicalPath": "/ru/03-12-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-02-12-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Пекин — Храм Неба, WeChat и центр вселенной",
+          "canonicalPath": "/ru/02-12-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-01-12-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Из Сеула в Пекин — перелёт и сравнение рейсов",
+          "canonicalPath": "/ru/01-12-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-01-12-2025-2",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Пекин — Alipay, VPN и Великий китайский фейл навигации",
+          "canonicalPath": "/ru/01-12-2025-2"
+        }
+      }
+    },
+    {
+      "postId": "post-29-11-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "День с дочерью и прощание с Кореей",
+          "canonicalPath": "/ru/29-11-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-28-11-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Третий день в Корее — дворец, сад и город еды",
+          "canonicalPath": "/ru/28-11-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-27-11-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Сеул — адаптация, Kakao и корейский инглиш",
+          "canonicalPath": "/ru/27-11-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-26-11-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Корея — день первый - бытовой ад",
+          "canonicalPath": "/ru/26-11-2025"
+        }
+      }
+    },
+    {
+      "postId": "post-25-11-2025-2",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Сеул — первый рывок",
+          "canonicalPath": "/ru/25-11-2025-2"
+        }
+      }
+    },
+    {
+      "postId": "post-25-11-2025",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Китайское будущее — Дасин",
+          "canonicalPath": "/ru/25-11-2025"
+        }
+      }
+    }
+  ]
+}

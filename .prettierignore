@@ -2,3 +2,8 @@ dist
 node_modules
 .github
 .changeset
+.astro
+**/.bundle/**
+**/.wrangler/**
+.tmp
+workers/comments/posts.generated.json

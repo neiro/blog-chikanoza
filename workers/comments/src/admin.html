@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Комментарии / Comments</title>
+    <link rel="stylesheet" href="/admin.css" />
+    <script src="/admin.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 id="title">Комментарии</h1>
+        <label
+          >RU / EN
+          <select id="language">
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+          </select></label
+        >
+      </header>
+      <p id="identity"></p>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section>
+        <label id="filter-label" for="filter">Статус</label
+        ><select id="filter">
+          <option value="pending">pending</option>
+          <option value="approved">approved</option>
+          <option value="rejected">rejected</option>
+          <option value="hidden">hidden</option></select
+        ><button id="refresh">Обновить</button>
+        <div id="items"></div>
+        <button id="more" hidden>Ещё</button>
+      </section>
+      <section>
+        <h2 id="settings-title">Приём комментариев</h2>
+        <label id="post-label" for="post">Заметка</label
+        ><select id="post">
+          <option value="">Весь сайт</option></select
+        ><button id="close">Закрыть приём</button><button id="open">Открыть приём</button>
+        <pre id="settings"></pre>
+      </section>
+    </main>
+  </body>
+</html>

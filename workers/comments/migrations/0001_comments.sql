@@ -1,0 +1,16 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, post_id TEXT NOT NULL, author_name TEXT NOT NULL CHECK(length(author_name) BETWEEN 2 AND 60), body TEXT NOT NULL CHECK(length(body) BETWEEN 2 AND 3000), status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','hidden')), created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, version INTEGER NOT NULL DEFAULT 1);
+CREATE INDEX IF NOT EXISTS comments_public ON comments(post_id,status,created_at,id);
+CREATE INDEX IF NOT EXISTS comments_moderation ON comments(status,created_at,id);
+CREATE INDEX IF NOT EXISTS comments_created ON comments(created_at);
+CREATE TABLE IF NOT EXISTS submission_keys (key_hash TEXT PRIMARY KEY, payload_hash TEXT NOT NULL, comment_id TEXT NOT NULL REFERENCES comments(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS submission_expiry ON submission_keys(expires_at);
+CREATE TABLE IF NOT EXISTS counters (key TEXT PRIMARY KEY, value INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS counter_expiry ON counters(expires_at);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS moderation_events (id TEXT PRIMARY KEY, comment_id TEXT NOT NULL REFERENCES comments(id) ON DELETE CASCADE, action TEXT NOT NULL, old_status TEXT NOT NULL, new_status TEXT NOT NULL, actor TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS comment_translations (comment_id TEXT NOT NULL REFERENCES comments(id) ON DELETE CASCADE, content_hash TEXT NOT NULL, target_locale TEXT NOT NULL CHECK(target_locale IN ('ru','en')), provider_version TEXT NOT NULL, translated_text TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(comment_id,content_hash,target_locale,provider_version));
+CREATE TABLE IF NOT EXISTS translation_leases (key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS translation_budget (day INTEGER PRIMARY KEY, calls INTEGER NOT NULL, characters INTEGER NOT NULL);
+CREATE TRIGGER IF NOT EXISTS comment_admission BEFORE INSERT ON comments BEGIN SELECT CASE WHEN EXISTS(SELECT 1 FROM settings WHERE key IN ('writes', 'closed:' || NEW.post_id) AND value='closed') THEN RAISE(ABORT,'COMMENTS_CLOSED') END; SELECT CASE WHEN (SELECT COUNT(*) FROM comments WHERE status='pending') >= 500 THEN RAISE(ABORT,'QUEUE_FULL') END; SELECT CASE WHEN COALESCE((SELECT value FROM counters WHERE key='global:' || CAST(NEW.created_at/86400000 AS INTEGER)),0) >= 500 THEN RAISE(ABORT,'DAILY_LIMIT') END; END;
+CREATE TRIGGER IF NOT EXISTS comment_admitted AFTER INSERT ON comments BEGIN INSERT INTO counters(key,value,expires_at) VALUES('global:' || CAST(NEW.created_at/86400000 AS INTEGER),1,NEW.created_at+259200000) ON CONFLICT(key) DO UPDATE SET value=value+1; END;

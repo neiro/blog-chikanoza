@@ -1,0 +1,7 @@
+# Copy to .dev.vars, never commit real values.
+TURNSTILE_SECRET=replace-with-local-test-secret
+RATE_SECRET=replace-with-at-least-32-random-characters
+ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+ACCESS_AUD=your-access-audience
+ADMIN_EMAIL=owner@example.invalid
+# Enable writes only after migrations and Turnstile configuration.

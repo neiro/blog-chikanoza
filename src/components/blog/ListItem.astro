@@ -11,7 +11,8 @@ interface Props {
 }
 const { post, locale = 'en' } = Astro.props;
 const image = await findImage(post.image);
-const href = getLocalePermalink(locale, post.permalink, 'post');
+const postLocale = post.lang ?? locale;
+const href = getLocalePermalink(postLocale, post.permalink, 'post');
 ---
 
 <article>
@@ -20,18 +21,19 @@ const href = getLocalePermalink(locale, post.permalink, 'post');
     {post.category && (
       <>
         {' '}
-        · <a href={getLocalePermalink(locale, post.category.slug, 'category')}>{post.category.title}</a>
+        · <a href={getLocalePermalink(postLocale, post.category.slug, 'category')}>{post.category.title}</a>
       </>
     )}
     {post.author && <> · {post.author}</>}
+    {postLocale !== locale && <span> · {locale === 'en' ? 'Russian only' : 'Только на английском'}</span>}
   </div>
-  <div>
+  <div lang={postLocale}>
     {image && typeof image !== 'string' && <Image src={image} alt="" width={540} loading="lazy" />}
     <h2>
       <a href={href}>{post.title}</a>
     </h2>
     {post.excerpt && <p>{post.excerpt}</p>}
-    <PostTags tags={post.tags} locale={locale} />
+    <PostTags tags={post.tags} locale={postLocale} />
   </div>
 </article>
 <style>
