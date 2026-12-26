@@ -15,7 +15,7 @@
     {
       "binding": "DB",
       "database_name": "chikanoza-comments",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "3ec2102c-90a1-4332-a9cd-ef54e21d9be7",
       "migrations_dir": "migrations",
     },
   ],
@@ -34,7 +34,7 @@
         {
           "binding": "DB",
           "database_name": "chikanoza-comments-preview",
-          "database_id": "00000000-0000-0000-0000-000000000001",
+          "database_id": "13d3ede3-8ad9-4613-a83c-3fd6ff5c2ba3",
           "migrations_dir": "migrations",
         },
       ],
