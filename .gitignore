@@ -14,7 +14,8 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
+.env.*
+!.env.example
 
 # macOS-specific files
 .DS_Store
@@ -22,3 +23,22 @@ pnpm-debug.log*
 pnpm-lock.yaml
 
 .astro
+
+# Local drafts, original media, and private working data
+/.local/
+/drafts/
+
+# Local tools and their output
+/.agents/
+/AGENTS.md
+/.claude/
+/.codex/
+/.codex-*/
+/.tmp/
+/output/
+/.dotnet-home/
+/.nuget-packages/
+
+# Local project administration
+/docs/jira/
+/scripts/jira/
