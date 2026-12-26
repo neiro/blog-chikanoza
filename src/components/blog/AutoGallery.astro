@@ -37,40 +37,36 @@ const wrapperClass = fullBleed ? 'my-6 -mx-6 sm:-mx-10' : 'my-6';
 
 {images.length === 0 && <div class="my-6 text-sm text-red-500">Нет изображений в папке: {dir}</div>}
 
-{
-  isSingle && images[0] && (
-    <figure class={wrapperClass}>
-      <Image
-        src={images[0].src}
-        alt={images[0].alt}
-        width={1600}
-        height={1000}
-        loading="lazy"
-        decoding="async"
-        class="w-full h-auto rounded-md shadow-lg"
-      />
-    </figure>
-  )
-}
+{isSingle && images[0] && (
+  <figure class={wrapperClass}>
+    <Image
+      src={images[0].src}
+      alt={images[0].alt}
+      width={1600}
+      height={1000}
+      loading="lazy"
+      decoding="async"
+      class="w-full h-auto rounded-md shadow-lg"
+    />
+  </figure>
+)}
 
-{
-  !isSingle && images.length > 1 && (
-    <div class={wrapperClass}>
-      <div class={`grid ${colsClass} gap-3`}>
-        {images.map((img) => (
-          <a href={img.src} target="_blank" rel="noreferrer" class="block">
-            <Image
-              src={img.src}
-              alt={img.alt}
-              width={1200}
-              height={800}
-              loading="lazy"
-              decoding="async"
-              class="w-full h-auto rounded-md shadow-lg"
-            />
-          </a>
-        ))}
-      </div>
+{!isSingle && images.length > 1 && (
+  <div class={wrapperClass}>
+    <div class={`grid ${colsClass} gap-3`}>
+      {images.map((img) => (
+        <a href={img.src} target="_blank" rel="noreferrer" class="block">
+          <Image
+            src={img.src}
+            alt={img.alt}
+            width={1200}
+            height={800}
+            loading="lazy"
+            decoding="async"
+            class="w-full h-auto rounded-md shadow-lg"
+          />
+        </a>
+      ))}
     </div>
-  )
-}
+  </div>
+)}

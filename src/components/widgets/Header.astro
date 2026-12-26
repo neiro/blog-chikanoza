@@ -17,52 +17,45 @@ const blog = getLocaleBlogPermalink(locale);
 const onArticle = current && !links.some((l) => clean(l.href) === current) && !/\/(404|terms|privacy)$/.test(current);
 ---
 
-<a class="skip" href="#main">{ru ? 'К содержанию' : 'Skip to content'}</a>
+<a class="skip" href="#main">
+  {ru ? 'К содержанию' : 'Skip to content'}
+</a>
 <header id="header">
   <div class="wrap bar">
-    <a class="wordmark" href={getLocaleHomePermalink(locale)}><Logo /></a>
+    <a class="wordmark" href={getLocaleHomePermalink(locale)}>
+      <Logo />
+    </a>
     <nav aria-label={ru ? 'Основное меню' : 'Main menu'}>
-      {
-        links.map(({ text, href }) => (
-          <a
-            href={href}
-            aria-current={current === clean(href) ? 'page' : onArticle && href === blog ? 'location' : undefined}
-          >
-            {text}
-          </a>
-        ))
-      }
+      {links.map(({ text, href }) => (
+        <a
+          href={href}
+          aria-current={current === clean(href) ? 'page' : onArticle && href === blog ? 'location' : undefined}
+        >
+          {text}
+        </a>
+      ))}
     </nav>
     <div class="tools">
-      {
-        languageLinks.map((link) =>
-          link.isActive ? (
-            <span aria-current="true">{link.text}</span>
-          ) : (
-            <a
-              href={link.href}
-              lang={link.text.toLowerCase()}
-              hreflang={link.text.toLowerCase()}
-              aria-label={link.ariaLabel || (link.text === 'RU' ? 'Русский' : 'English')}
-            >
-              {link.text}
-            </a>
-          )
-        )
-      }
-      {
-        !UI.theme?.endsWith(':only') && (
-          <button
-            type="button"
-            class="theme"
-            data-aw-toggle-color-scheme
-            aria-label={ru ? 'Тёмная тема' : 'Dark theme'}
+      {languageLinks.map((link) =>
+        link.isActive ? (
+          <span aria-current="true">{link.text}</span>
+        ) : (
+          <a
+            href={link.href}
+            lang={link.text.toLowerCase()}
+            hreflang={link.text.toLowerCase()}
+            aria-label={link.ariaLabel || (link.text === 'RU' ? 'Русский' : 'English')}
           >
-            <Icon name="tabler:moon" class="moon" width={20} height={20} />
-            <Icon name="tabler:sun" class="sun" width={20} height={20} />
-          </button>
+            {link.text}
+          </a>
         )
-      }
+      )}
+      {!UI.theme?.endsWith(':only') && (
+        <button type="button" class="theme" data-aw-toggle-color-scheme aria-label={ru ? 'Тёмная тема' : 'Dark theme'}>
+          <Icon name="tabler:moon" class="moon" width={20} height={20} />
+          <Icon name="tabler:sun" class="sun" width={20} height={20} />
+        </button>
+      )}
     </div>
   </div>
 </header>

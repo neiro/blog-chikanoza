@@ -12,18 +12,16 @@ const { post, locale = 'en' } = Astro.props;
 const posts = post.tags && APP_BLOG.isRelatedPostsEnabled ? await getRelatedPosts(post, 3, locale) : [];
 ---
 
-{
-  posts.length > 0 && (
-    <section class="wrap related">
-      <h2 class="section-title">{t('blog.related', locale)}</h2>
-      <div>
-        {posts.map((item) => (
-          <GridItem post={item} locale={locale} />
-        ))}
-      </div>
-    </section>
-  )
-}
+{posts.length > 0 && (
+  <section class="wrap related">
+    <h2 class="section-title">{t('blog.related', locale)}</h2>
+    <div>
+      {posts.map((item) => (
+        <GridItem post={item} locale={locale} />
+      ))}
+    </div>
+  </section>
+)}
 <style>
   .related {
     border-top: 1px solid var(--rule);

@@ -20,35 +20,36 @@ const frames = [
   <div class="print">
     <a href={getLocalePermalink('ru', '27-11-2025', 'post')} hreflang="ru">
       <div class="frames">
-        {
-          frames.map(({ src, alt }, index) => (
-            <Image
-              src={src}
-              alt={alt}
-              hidden={index !== 0}
-              widths={[360, 540, 720, 1080]}
-              sizes="(max-width: 760px) 85vw, (max-width: 1240px) 43vw, 540px"
-              format="webp"
-              quality={72}
-              loading={index ? 'lazy' : 'eager'}
-              fetchpriority={index ? 'low' : 'high'}
-            />
-          ))
-        }
+        {frames.map(({ src, alt }, index) => (
+          <Image
+            src={src}
+            alt={alt}
+            hidden={index !== 0}
+            widths={[360, 540, 720, 1080]}
+            sizes="(max-width: 760px) 85vw, (max-width: 1240px) 43vw, 540px"
+            format="webp"
+            quality={72}
+            loading={index ? 'lazy' : 'eager'}
+            fetchpriority={index ? 'low' : 'high'}
+          />
+        ))}
       </div>
-      <span class="caption"
-        ><Icon name="tabler:map-pin" width={18} height={18} />{ru ? 'Сеул, ноябрь 2025' : 'Seoul, Nov 2025 · RU'}
-        <Icon name="tabler:arrow-up-right" width={16} height={16} /></span
-      >
+      <span class="caption">
+        <Icon name="tabler:map-pin" width={18} height={18} />
+        {ru ? 'Сеул, ноябрь 2025' : 'Seoul, Nov 2025 · RU'}
+        <Icon name="tabler:arrow-up-right" width={16} height={16} />
+      </span>
     </a>
     <div class="controls">
-      <button type="button" aria-label={ru ? 'Предыдущий кадр' : 'Previous photo'}
-        ><Icon name="tabler:arrow-left" width={20} height={20} /></button
-      >
-      <span aria-live="polite" aria-atomic="true">1 / {frames.length}</span>
-      <button type="button" aria-label={ru ? 'Следующий кадр' : 'Next photo'}
-        ><Icon name="tabler:arrow-right" width={20} height={20} /></button
-      >
+      <button type="button" aria-label={ru ? 'Предыдущий кадр' : 'Previous photo'}>
+        <Icon name="tabler:arrow-left" width={20} height={20} />
+      </button>
+      <span aria-live="polite" aria-atomic="true">
+        1 / {frames.length}
+      </span>
+      <button type="button" aria-label={ru ? 'Следующий кадр' : 'Next photo'}>
+        <Icon name="tabler:arrow-right" width={20} height={20} />
+      </button>
     </div>
   </div>
 </figure>

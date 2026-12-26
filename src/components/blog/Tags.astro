@@ -15,30 +15,26 @@ export interface Props {
 const { tags, class: className = 'text-sm', title = undefined, isCategory = false, locale } = Astro.props;
 ---
 
-{
-  tags && Array.isArray(tags) && (
-    <>
-      {title !== undefined && (
-        <span class="align-super font-normal underline underline-offset-4 decoration-2 dark:text-slate-400">
-          {title}
-        </span>
-      )}
-      <ul class={className}>
-        {tags.map((tag) => (
-          <li class="inline-block mr-4">
-            {!APP_BLOG?.tag?.isEnabled ? (
-              tag.title
-            ) : (
-              <a
-                href={getLocalePermalink(locale ?? 'en', tag.slug, isCategory ? 'category' : 'tag')}
-                class="inline-flex items-center min-h-8 text-muted hover:underline"
-              >
-                #{tag.title}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
+{tags && Array.isArray(tags) && (
+  <>
+    {title !== undefined && (
+      <span class="align-super font-normal underline underline-offset-4 decoration-2 dark:text-slate-400">{title}</span>
+    )}
+    <ul class={className}>
+      {tags.map((tag) => (
+        <li class="inline-block mr-4">
+          {!APP_BLOG?.tag?.isEnabled ? (
+            tag.title
+          ) : (
+            <a
+              href={getLocalePermalink(locale ?? 'en', tag.slug, isCategory ? 'category' : 'tag')}
+              class="inline-flex items-center min-h-8 text-muted hover:underline"
+            >
+              #{tag.title}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </>
+)}

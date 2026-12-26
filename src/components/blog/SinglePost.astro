@@ -22,77 +22,61 @@ const { post, url, locale } = Astro.props;
 <section class="pt-8 sm:pt-16 mx-auto">
   <article>
     <header>
-      <div
-        class="flex justify-between flex-col sm:flex-row max-w-3xl mx-auto mt-0 mb-4 text-muted text-sm px-4 sm:px-6 sm:items-center"
-      >
+      <div class="flex justify-between flex-col sm:flex-row max-w-3xl mx-auto mt-0 mb-4 text-muted text-sm px-4 sm:px-6 sm:items-center">
         <p>
           <Icon name="tabler:clock" class="w-4 h-4 inline-block -mt-0.5 mr-1" />
-          <time datetime={post.publishDate.toISOString()} class="inline-block"
-            >{getFormattedDate(post.publishDate, locale)}</time
-          >
-          {
-            post.author && (
-              <>
-                {' '}
-                · <Icon name="tabler:user" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
-                <span class="inline-block">{post.author}</span>
-              </>
-            )
-          }
-          {
-            post.category && (
-              <>
-                {' '}
-                ·{' '}
-                <a
-                  class="hover:underline inline-block"
-                  href={getLocalePermalink(locale ?? 'en', post.category.slug, 'category')}
-                >
-                  {post.category.title}
-                </a>
-              </>
-            )
-          }
-          {
-            post.readingTime && (
-              <>
-                &nbsp;· <span>{post.readingTime}</span> {t('blog.minRead', locale ?? 'en')}
-              </>
-            )
-          }
+          <time datetime={post.publishDate.toISOString()} class="inline-block">
+            {getFormattedDate(post.publishDate, locale)}
+          </time>
+          {post.author && (
+            <>
+              {' '}
+              · <Icon name="tabler:user" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
+              <span class="inline-block">{post.author}</span>
+            </>
+          )}
+          {post.category && (
+            <>
+              {' '}
+              ·{' '}
+              <a
+                class="hover:underline inline-block"
+                href={getLocalePermalink(locale ?? 'en', post.category.slug, 'category')}
+              >
+                {post.category.title}
+              </a>
+            </>
+          )}
+          {post.readingTime && (
+            <>
+              &nbsp;· <span>{post.readingTime}</span> {t('blog.minRead', locale ?? 'en')}
+            </>
+          )}
         </p>
       </div>
 
-      <h1 class="px-4 sm:px-6 max-w-3xl mx-auto display post-title">
-        {post.title}
-      </h1>
-      <p class="max-w-3xl mx-auto mt-4 mb-8 px-4 sm:px-6 text-lg md:text-xl text-muted">
-        {post.excerpt}
-      </p>
+      <h1 class="px-4 sm:px-6 max-w-3xl mx-auto display post-title">{post.title}</h1>
+      <p class="max-w-3xl mx-auto mt-4 mb-8 px-4 sm:px-6 text-lg md:text-xl text-muted">{post.excerpt}</p>
 
-      {
-        post.image ? (
-          <Image
-            src={post.image}
-            class="max-w-full lg:max-w-[900px] mx-auto mb-6 sm:rounded-md bg-gray-400 dark:bg-slate-700"
-            widths={[400, 900]}
-            sizes="(max-width: 900px) 400px, 900px"
-            alt={post?.excerpt || ''}
-            width={900}
-            height={506}
-            loading="eager"
-            decoding="async"
-          />
-        ) : (
-          <div class="max-w-3xl mx-auto px-4 sm:px-6">
-            <div class="border-t dark:border-slate-700" />
-          </div>
-        )
-      }
+      {post.image ? (
+        <Image
+          src={post.image}
+          class="max-w-full lg:max-w-[900px] mx-auto mb-6 sm:rounded-md bg-gray-400 dark:bg-slate-700"
+          widths={[400, 900]}
+          sizes="(max-width: 900px) 400px, 900px"
+          alt={post?.excerpt || ''}
+          width={900}
+          height={506}
+          loading="eager"
+          decoding="async"
+        />
+      ) : (
+        <div class="max-w-3xl mx-auto px-4 sm:px-6">
+          <div class="border-t dark:border-slate-700" />
+        </div>
+      )}
     </header>
-    <div
-      class="mx-auto px-6 sm:px-6 max-w-3xl prose prose-lg dark:prose-invert prose-a:text-primary prose-img:rounded-md mt-8 prose-li:my-0"
-    >
+    <div class="mx-auto px-6 sm:px-6 max-w-3xl prose prose-lg dark:prose-invert prose-a:text-primary prose-img:rounded-md mt-8 prose-li:my-0">
       <slot />
     </div>
     <div class="reading mt-8">

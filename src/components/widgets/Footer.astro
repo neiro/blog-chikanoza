@@ -7,8 +7,14 @@ const { links } = Astro.props;
 ---
 
 <footer class="wrap site-footer byline">
-  <span>© {new Date().getFullYear()} {SITE.name}</span>
-  <div>{links.map((link) => <a href={link.href}>{link.text}</a>)}</div>
+  <span>
+    © {new Date().getFullYear()} {SITE.name}
+  </span>
+  <div>
+    {links.map((link) => (
+      <a href={link.href}>{link.text}</a>
+    ))}
+  </div>
 </footer>
 <style>
   .site-footer,

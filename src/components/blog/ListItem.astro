@@ -17,19 +17,19 @@ const href = getLocalePermalink(locale, post.permalink, 'post');
 <article>
   <div class="byline">
     <time datetime={post.publishDate.toISOString()}>{getFormattedDate(post.publishDate, locale)}</time>
-    {
-      post.category && (
-        <>
-          {' '}
-          · <a href={getLocalePermalink(locale, post.category.slug, 'category')}>{post.category.title}</a>
-        </>
-      )
-    }
+    {post.category && (
+      <>
+        {' '}
+        · <a href={getLocalePermalink(locale, post.category.slug, 'category')}>{post.category.title}</a>
+      </>
+    )}
     {post.author && <> · {post.author}</>}
   </div>
   <div>
     {image && typeof image !== 'string' && <Image src={image} alt="" width={540} loading="lazy" />}
-    <h2><a href={href}>{post.title}</a></h2>
+    <h2>
+      <a href={href}>{post.title}</a>
+    </h2>
     {post.excerpt && <p>{post.excerpt}</p>}
     <PostTags tags={post.tags} locale={locale} />
   </div>

@@ -12,13 +12,11 @@ const { posts, locale } = Astro.props;
 ---
 
 <ul>
-  {
-    posts.map((post) => (
-      <li class="entry" data-lang={post.lang ?? contentDefaultLocale}>
-        <Item post={post} locale={locale} />
-      </li>
-    ))
-  }
+  {posts.map((post) => (
+    <li class="entry" data-lang={post.lang ?? contentDefaultLocale}>
+      <Item post={post} locale={locale} />
+    </li>
+  ))}
 </ul>
 <style>
   .entry {

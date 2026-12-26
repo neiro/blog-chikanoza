@@ -21,20 +21,20 @@ const networks = [
 
 <div class="share">
   <span>{ru ? 'Поделиться' : 'Share'}</span>
-  {
-    networks.map(([name, icon, href]) => (
-      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
-        <Icon name={`tabler:${icon}`} width={20} height={20} />
-      </a>
-    ))
-  }
+  {networks.map(([name, icon, href]) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
+      <Icon name={`tabler:${icon}`} width={20} height={20} />
+    </a>
+  ))}
   <button
     type="button"
     aria-label={ru ? 'Скопировать заголовок и ссылку' : 'Copy title and link'}
     data-copy={`${text}\n${url}`}
     data-success={ru ? 'Скопировано' : 'Copied'}
-    data-prompt={ru ? 'Скопируйте текст' : 'Copy this text'}><Icon name="tabler:copy" width={20} height={20} /></button
+    data-prompt={ru ? 'Скопируйте текст' : 'Copy this text'}
   >
+    <Icon name="tabler:copy" width={20} height={20} />
+  </button>
   <span role="status"></span>
 </div>
 <style>

@@ -23,24 +23,27 @@ const description = ru
     <section id="hero">
       <div>
         <h1 class="display">
-          {ru ? 'Вячеслав' : 'Vyacheslav'}<br />
-          <span
-            >{ru ? 'Редькин' : 'Redkin'}<svg aria-hidden="true" viewBox="0 0 310 20" preserveAspectRatio="none">
+          {ru ? 'Вячеслав' : 'Vyacheslav'}
+          <br />
+          <span>
+            {ru ? 'Редькин' : 'Redkin'}
+            <svg aria-hidden="true" viewBox="0 0 310 20" preserveAspectRatio="none">
               <path fill="currentColor" d="M2 14Q96 -3 244 4Q312 6 307 12Q246 6 167 9L219 10Q98 10 5 19L13 16Z"></path>
-            </svg></span
-          >
+            </svg>
+          </span>
         </h1>
         <p>
-          {
-            ru
-              ? 'С женой в Сеул, к Ване на 45-летие в Сургут, в выходные на дачу. А баню я, видимо, строю для правнуков.'
-              : 'Seoul with my wife, Surgut for Vanya’s 45th, weekends at the dacha. At this rate, my great-grandkids will get first dibs on the sauna.'
-          }
+          {ru
+            ? 'С женой в Сеул, к Ване на 45-летие в Сургут, в выходные на дачу. А баню я, видимо, строю для правнуков.'
+            : 'Seoul with my wife, Surgut for Vanya’s 45th, weekends at the dacha. At this rate, my great-grandkids will get first dibs on the sauna.'}
         </p>
         <div class="actions">
-          <Button href={blog} variant="primary" icon="tabler:arrow-right">{ru ? 'Читать блог' : 'Read the blog'}</Button
-          >
-          <a class="text-link" href={getLocalePermalink(locale, '/about')}>{dict.nav.about}</a>
+          <Button href={blog} variant="primary" icon="tabler:arrow-right">
+            {ru ? 'Читать блог' : 'Read the blog'}
+          </Button>
+          <a class="text-link" href={getLocalePermalink(locale, '/about')}>
+            {dict.nav.about}
+          </a>
         </div>
       </div>
       <Album />
@@ -48,25 +51,28 @@ const description = ru
     <section id="blog" class="chapter">
       <div class="section-head">
         <h2 class="section-title">{ru ? 'Свежие заметки' : 'Latest stories'}</h2>
-        <a class="text-link" href={blog}
-          >{ru ? 'Все записи' : 'All posts'}<Icon name="tabler:arrow-right" width={18} height={18} /></a
-        >
+        <a class="text-link" href={blog}>
+          {ru ? 'Все записи' : 'All posts'}
+          <Icon name="tabler:arrow-right" width={18} height={18} />
+        </a>
       </div>
-      <div class="stories">{posts.map((post) => <GridItem post={post} locale={locale} />)}</div>
+      <div class="stories">
+        {posts.map((post) => (
+          <GridItem post={post} locale={locale} />
+        ))}
+      </div>
     </section>
     <section id="about" class="chapter profile">
       <h2 class="section-title">{ru ? 'А по будням?' : 'On weekdays?'}</h2>
       <div id="resume">
         <p>
-          {
-            ru
-              ? 'Пишу на C#, занимаюсь бэкендом и инфраструктурой. Дома тоже есть сервер. Как выяснилось, одного места работы мне мало.'
-              : 'I build backends and infrastructure in C#. I run a server at home, too. Apparently one job wasn’t enough.'
-          }
+          {ru
+            ? 'Пишу на C#, занимаюсь бэкендом и инфраструктурой. Дома тоже есть сервер. Как выяснилось, одного места работы мне мало.'
+            : 'I build backends and infrastructure in C#. I run a server at home, too. Apparently one job wasn’t enough.'}
         </p>
-        <a class="text-link" id="portfolio" href={getLocalePermalink(locale, '/about') + '#work'}
-          >{ru ? 'Опыт и проекты' : 'Work and projects'} <Icon name="tabler:arrow-right" width={18} height={18} /></a
-        >
+        <a class="text-link" id="portfolio" href={getLocalePermalink(locale, '/about') + '#work'}>
+          {ru ? 'Опыт и проекты' : 'Work and projects'} <Icon name="tabler:arrow-right" width={18} height={18} />
+        </a>
       </div>
     </section>
   </div>
