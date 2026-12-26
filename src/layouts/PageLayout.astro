@@ -22,9 +22,9 @@ const languageLinks = languageLinksProp ?? getLocaleSwitchLinks(Astro.url);
 
 <Layout metadata={metadata} locale={locale}>
   <slot name="header">
-    <Header {...headerData} languageLinks={languageLinks} isSticky showRssFeed showToggleTheme />
+    <Header {...headerData} languageLinks={languageLinks} />
   </slot>
-  <main>
+  <main id="main" tabindex="-1">
     <slot />
   </main>
   <slot name="footer">

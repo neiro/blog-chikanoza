@@ -241,17 +241,21 @@ export const getStaticPathsBlogPost = async ({ locale }: { locale?: Locale } = {
     props: {
       post,
       languageLinks: locales.map((targetLocale) => {
-        const translation = post.translationKey
-          ? allPosts.find(
-              (candidate) => candidate.translationKey === post.translationKey && candidate.lang === targetLocale
-            )
-          : undefined;
+        const translation =
+          targetLocale === post.lang
+            ? post
+            : post.translationKey
+              ? allPosts.find(
+                  (candidate) => candidate.translationKey === post.translationKey && candidate.lang === targetLocale
+                )
+              : undefined;
 
         return {
           text: targetLocale.toUpperCase(),
           href: translation
             ? getLocalePermalink(targetLocale, translation.permalink, 'post')
             : getLocaleBlogPermalink(targetLocale),
+          ariaLabel: translation ? undefined : targetLocale === 'ru' ? 'Блог на русском' : 'Blog in English',
           isActive: targetLocale === post.lang,
         };
       }),

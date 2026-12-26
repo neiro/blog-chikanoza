@@ -1,0 +1,48 @@
+---
+import BlogList from './List.astro';
+import Pagination from './Pagination.astro';
+import { getDictionary, getLocaleBlogPermalink, type Locale } from '~/i18n';
+import type { Post } from '~/types';
+interface Props {
+  title?: string;
+  locale: Locale;
+  page: { data: Post[]; currentPage: number; lastPage: number; url: { prev?: string; next?: string } };
+}
+const { title, locale, page } = Astro.props;
+const dict = getDictionary(locale);
+const ru = locale === 'ru';
+---
+
+<section class="wrap archive">
+  {
+    title && (
+      <a class="text-link" href={getLocaleBlogPermalink(locale)}>
+        {dict.blog.backToBlog}
+      </a>
+    )
+  }
+  <div class="section-head">
+    <h1 class="display">{title || (ru ? 'Все заметки' : 'All posts')}</h1>
+    {
+      page.lastPage > 1 && (
+        <span class="byline">
+          {dict.blog.pageLabel} {page.currentPage} / {page.lastPage}
+        </span>
+      )
+    }
+  </div>
+  {page.data.length ? <BlogList posts={page.data} locale={locale} /> : <p>{dict.blog.filterEmpty}</p>}
+  <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} locale={locale} />
+  <a class="text-link" href={getLocaleBlogPermalink(ru ? 'en' : 'ru')} hreflang={ru ? 'en' : 'ru'}
+    >{ru ? 'Заметки на английском' : 'Posts in Russian'}</a
+  >
+</section>
+<style>
+  .archive {
+    max-width: 56rem;
+    padding-block: clamp(2rem, 6vw, 4rem);
+  }
+  .section-head {
+    margin-block: 0.75rem 2rem;
+  }
+</style>

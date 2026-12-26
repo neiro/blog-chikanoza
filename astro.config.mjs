@@ -63,6 +63,8 @@ export default defineConfig({
 
   image: {
     domains: ['cdn.pixabay.com'],
+    layout: 'constrained',
+    breakpoints: [360, 540, 720, 1080, 1440],
   },
 
   markdown: {

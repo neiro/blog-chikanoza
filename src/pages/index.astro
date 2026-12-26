@@ -1,189 +1,174 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-
-import Header from '~/components/widgets/Header.astro';
-import Hero from '~/components/widgets/Hero.astro';
-import Content from '~/components/widgets/Content.astro';
-import CallToAction from '~/components/widgets/CallToAction.astro';
-import Features3 from '~/components/widgets/Features3.astro';
-import Steps from '~/components/widgets/Steps.astro';
-import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro';
-import { localizeUrl, getDictionary, getLocaleFromUrl, getLocaleSwitchLinks } from '~/i18n';
-import nightCity from '~/assets/gallery/27-11-2025/photo_1_2026-01-24_21-35-30.jpg';
-import cityBuilding from '~/assets/gallery/27-11-2025/photo_10_2026-01-24_21-35-30.jpg';
+import { Icon } from 'astro-icon/components';
+import Album from '~/components/Album.astro';
+import GridItem from '~/components/blog/GridItem.astro';
+import Button from '~/components/ui/Button.astro';
+import { getDictionary, getLocaleFromUrl, getLocaleBlogPermalink, getLocalePermalink } from '~/i18n';
+import { findLatestPosts } from '~/utils/blog';
 
 const locale = getLocaleFromUrl(Astro.url);
+const ru = locale === 'ru';
 const dict = getDictionary(locale);
-const languageLinks = getLocaleSwitchLinks(Astro.url);
-const metadataLocalized = {
-  title: dict.home.metadataTitle,
-};
+const posts = await findLatestPosts({ count: 3, locale });
+const blog = getLocaleBlogPermalink(locale);
+const title = ru ? 'Личный блог Вячеслава Редькина' : 'Personal journal';
+const description = ru
+  ? 'С женой в Сеул, к Ване в Сургут, на выходные на дачу. Путевые заметки, фотографии и иногда про работу.'
+  : 'Seoul with my wife, Surgut for a friend’s birthday, weekends at the dacha. Travel notes, photos and the occasional story about work.';
 ---
 
-<Layout metadata={metadataLocalized}>
-  <Fragment slot="announcement"></Fragment>
-
-  <Fragment slot="header">
-    <Header
-      links={[
-        { text: dict.nav.home, href: '#hero' },
-        { text: dict.nav.about, href: '#about' },
-        { text: dict.nav.blog, href: '#blog' },
-      ]}
-      actions={[{ text: dict.nav.contact, href: localizeUrl('/contact', locale) }]}
-      languageLinks={languageLinks}
-      isSticky
-      showToggleTheme
-    />
-  </Fragment>
-
-  <!-- Hero -->
-
-  <Hero
-    id="hero"
-    title={dict.hero.title}
-    tagline={dict.hero.tagline}
-    actions={[{ variant: 'primary', text: dict.hero.cta, href: localizeUrl('/contact#form', locale) }]}
-  >
-    <Fragment slot="subtitle">
-      <span set:html={dict.hero.subtitle} />
-    </Fragment>
-  </Hero>
-
-  <!-- About -->
-
-  <Content
-    id="about"
-    columns={3}
-    items={[
-      {
-        icon: 'tabler:server',
-        callToAction: {
-          text: dict.home.about.items.lab,
-          href: '#portfolio',
-        },
-      },
-      {
-        icon: 'tabler:world',
-        callToAction: {
-          text: dict.home.about.items.travel,
-          href: '#blog',
-        },
-      },
-      {
-        icon: 'tabler:heart',
-        callToAction: {
-          text: dict.home.about.items.family,
-          href: '#about',
-        },
-      },
-    ]}
-    image={{
-      src: nightCity,
-      alt: locale === 'ru' ? 'Ночной город' : 'Night city',
-      loading: 'eager',
-    }}
-  >
-    <Fragment slot="content">
-      <h2 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">
-        {dict.home.about.title}
-      </h2>
-
-      {
-        dict.home.about.paragraphs.map((paragraph) => (
-          <>
-            <p set:html={paragraph} />
-            <br />
-          </>
-        ))
-      }
-    </Fragment>
-
-    <Fragment slot="bg">
-      <div class="absolute inset-0 bg-blue-50 dark:bg-transparent"></div>
-    </Fragment>
-  </Content>
-
-  <!-- Experience -->
-
-  <Steps
-    id="resume"
-    title={dict.home.experience.title}
-    items={[
-      {
-        title: dict.home.experience.itemTitle,
-        description: dict.home.experience.description,
-        icon: 'tabler:briefcase',
-      },
-    ]}
-    classes={{ container: 'max-w-3xl' }}
-  />
-
-  <!-- Skills -->
-
-  <Features3
-    title={dict.home.skills.title}
-    subtitle={dict.home.skills.subtitle}
-    columns={3}
-    defaultIcon="tabler:point-filled"
-    items={dict.home.skills.items}
-  />
-
-  <!-- Portfolio -->
-
-  <Content
-    id="portfolio"
-    title={dict.home.portfolio.title}
-    subtitle={dict.home.portfolio.subtitle}
-    isReversed
-    items={[
-      {
-        title: dict.home.portfolio.item1Title,
-        description: dict.home.portfolio.item1Desc,
-      },
-      {
-        title: dict.home.portfolio.item2Title,
-        description: dict.home.portfolio.item2Desc,
-      },
-    ]}
-    image={{
-      src: cityBuilding,
-      alt: locale === 'ru' ? 'Городская архитектура ночью' : 'City architecture at night',
-    }}
-  >
-    <Fragment slot="content">
-      <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">
-        {dict.home.portfolio.heading}
-      </h3>
-      <p class="text-muted">
-        {dict.home.portfolio.caption}
-      </p>
-    </Fragment>
-
-    <Fragment slot="bg">
-      <div class="absolute inset-0 bg-blue-50 dark:bg-transparent"></div>
-    </Fragment>
-  </Content>
-
-  <!-- CTA -->
-
-  <CallToAction
-    title={dict.home.cta.title}
-    subtitle={dict.home.cta.subtitle}
-    actions={[{ variant: 'primary', text: dict.home.cta.action, href: localizeUrl('/contact', locale) }]}
-  />
-
-  <!-- Blog -->
-
-  <BlogLatestPosts
-    id="blog"
-    title={dict.home.blog.title}
-    information={dict.home.blog.info}
-    linkText={dict.blog.viewAll}
-    locale={locale}
-  >
-    <Fragment slot="bg">
-      <div class="absolute inset-0 bg-blue-50 dark:bg-transparent"></div>
-    </Fragment>
-  </BlogLatestPosts>
+<Layout metadata={{ title, description, ignoreTitleTemplate: ru }}>
+  <div class="wrap">
+    <section id="hero">
+      <div>
+        <h1 class="display">
+          {ru ? 'Вячеслав' : 'Vyacheslav'}<br />
+          <span
+            >{ru ? 'Редькин' : 'Redkin'}<svg aria-hidden="true" viewBox="0 0 310 20" preserveAspectRatio="none">
+              <path fill="currentColor" d="M2 14Q96 -3 244 4Q312 6 307 12Q246 6 167 9L219 10Q98 10 5 19L13 16Z"></path>
+            </svg></span
+          >
+        </h1>
+        <p>
+          {
+            ru
+              ? 'С женой в Сеул, к Ване на 45-летие в Сургут, в выходные на дачу. А баню я, видимо, строю для правнуков.'
+              : 'Seoul with my wife, Surgut for Vanya’s 45th, weekends at the dacha. At this rate, my great-grandkids will get first dibs on the sauna.'
+          }
+        </p>
+        <div class="actions">
+          <Button href={blog} variant="primary" icon="tabler:arrow-right">{ru ? 'Читать блог' : 'Read the blog'}</Button
+          >
+          <a class="text-link" href={getLocalePermalink(locale, '/about')}>{dict.nav.about}</a>
+        </div>
+      </div>
+      <Album />
+    </section>
+    <section id="blog" class="chapter">
+      <div class="section-head">
+        <h2 class="section-title">{ru ? 'Свежие заметки' : 'Latest stories'}</h2>
+        <a class="text-link" href={blog}
+          >{ru ? 'Все записи' : 'All posts'}<Icon name="tabler:arrow-right" width={18} height={18} /></a
+        >
+      </div>
+      <div class="stories">{posts.map((post) => <GridItem post={post} locale={locale} />)}</div>
+    </section>
+    <section id="about" class="chapter profile">
+      <h2 class="section-title">{ru ? 'А по будням?' : 'On weekdays?'}</h2>
+      <div id="resume">
+        <p>
+          {
+            ru
+              ? 'Пишу на C#, занимаюсь бэкендом и инфраструктурой. Дома тоже есть сервер. Как выяснилось, одного места работы мне мало.'
+              : 'I build backends and infrastructure in C#. I run a server at home, too. Apparently one job wasn’t enough.'
+          }
+        </p>
+        <a class="text-link" id="portfolio" href={getLocalePermalink(locale, '/about') + '#work'}
+          >{ru ? 'Опыт и проекты' : 'Work and projects'} <Icon name="tabler:arrow-right" width={18} height={18} /></a
+        >
+      </div>
+    </section>
+  </div>
 </Layout>
+<style>
+  #hero {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 3rem;
+    align-items: center;
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+  h1.display {
+    font-size: clamp(3.75rem, 7.2vw, 6.25rem);
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+  h1 span {
+    position: relative;
+  }
+  h1 svg {
+    position: absolute;
+    width: 105%;
+    height: 0.2em;
+    left: 0;
+    bottom: -0.14em;
+    color: var(--aw-color-accent);
+  }
+  p {
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    line-height: 1.55;
+    max-width: 38ch;
+  }
+  #hero p {
+    margin: 2rem 0 1.5rem;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .chapter {
+    border-top: 1px solid var(--rule);
+    padding-block: 3rem 4rem;
+  }
+  .stories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .profile {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 1.5rem;
+  }
+  .profile p {
+    max-width: 54ch;
+    margin-bottom: 0.75rem;
+  }
+  @media (max-width: 60rem) {
+    #hero {
+      gap: 1rem;
+    }
+    h1.display {
+      font-size: clamp(3rem, 6.75vw, 4rem);
+    }
+    .stories {
+      gap: 1.5rem;
+    }
+  }
+  @media (max-width: 47.5rem) {
+    #hero,
+    .stories,
+    .profile {
+      grid-template-columns: 1fr;
+    }
+    #hero {
+      padding-block: 2rem;
+      gap: 1.5rem;
+    }
+    h1.display {
+      font-size: clamp(3.25rem, 13vw, 4.5rem);
+    }
+    #hero p {
+      margin: 1.5rem 0 1rem;
+    }
+    .stories {
+      gap: 2rem;
+    }
+    .chapter {
+      padding-block: 2rem;
+    }
+    .section-head {
+      gap: 0 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-head h2 {
+      font-size: 1.75rem;
+    }
+    .section-head .text-link {
+      font-size: 0.875rem;
+    }
+  }
+</style>

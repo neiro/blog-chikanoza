@@ -1,55 +1,57 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import HeroText from '~/components/widgets/HeroText.astro';
-import ContactUs from '~/components/widgets/Contact.astro';
-import Features2 from '~/components/widgets/Features2.astro';
 import { getDictionary, getLocaleFromUrl } from '~/i18n';
-
+import { Icon } from 'astro-icon/components';
 const locale = getLocaleFromUrl(Astro.url);
+const ru = locale === 'ru';
 const dict = getDictionary(locale);
-
-const metadata = {
-  title: dict.contactPage.metadataTitle,
-};
+const email = 'viacheslav.redkin@chikanoza.com';
 ---
 
-<Layout metadata={metadata}>
-  <!-- HeroText Widget ******************* -->
-
-  <HeroText tagline={dict.contactPage.tagline} title={dict.contactPage.title} />
-
-  <ContactUs
-    id="form"
-    title={dict.contactPage.formTitle}
-    subtitle={dict.contactPage.formSubtitle}
-    inputs={[
-      {
-        type: 'text',
-        name: 'name',
-        label: dict.contactPage.nameLabel,
-        required: true,
-      },
-      {
-        type: 'email',
-        name: 'email',
-        label: dict.contactPage.emailLabel,
-        autocomplete: 'email',
-        required: true,
-      },
-    ]}
-    textarea={{
-      label: dict.contactPage.messageLabel,
-      required: true,
-    }}
-    disclaimer={{
-      label: dict.contactPage.disclaimer,
-      required: true,
-    }}
-    description={dict.contactPage.description}
-    action="mailto:viacheslav.redkin@chikanoza.com"
-  />
-
-  <!-- Features2 Widget ************** -->
-
-  <Features2 title={dict.contactPage.helpTitle} items={dict.contactPage.helpItems} />
+<Layout metadata={{ title: dict.nav.contact, description: dict.contactPage.formSubtitle }}>
+  <section class="reading" id="form">
+    <h1 class="display">{dict.contactPage.formTitle}</h1>
+    <p>{dict.contactPage.formSubtitle}</p>
+    <div>
+      <a class="text-link" href={`mailto:${email}`}><Icon name="tabler:mail" width={20} height={20} />{email}</a>
+      <button
+        type="button"
+        class="btn"
+        data-copy={email}
+        data-success={ru ? 'Адрес скопирован' : 'Address copied'}
+        data-prompt={ru ? 'Скопируйте адрес' : 'Copy this address'}>{ru ? 'Скопировать адрес' : 'Copy address'}</button
+      >
+      <span class="byline" role="status"></span>
+    </div>
+    <a class="text-link" href="https://t.me/chikanoza"
+      ><Icon name="tabler:brand-telegram" width={20} height={20} />Telegram · @chikanoza</a
+    >
+  </section>
 </Layout>
+<style>
+  section {
+    padding-block: clamp(3rem, 10vw, 8rem);
+  }
+  p {
+    font-size: 1.25rem;
+    margin-block: 1.5rem 2rem;
+  }
+  div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+  button {
+    display: none;
+    font-size: 0.875rem;
+  }
+  :global(.js) button {
+    display: inline-flex;
+  }
+  a {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+</style>

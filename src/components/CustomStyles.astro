@@ -1,63 +1,34 @@
----
-import '@fontsource-variable/inter';
-
-// 'DM Sans'
-// Nunito
-// Dosis
-// Outfit
-// Roboto
-// Literata
-// 'IBM Plex Sans'
-// Karla
-// Poppins
-// 'Fira Sans'
-// 'Libre Franklin'
-// Inconsolata
-// Raleway
-// Oswald
-// 'Space Grotesk'
-// Urbanist
----
-
 <style is:inline>
   :root {
-    --aw-font-sans: 'Inter Variable';
-    --aw-font-serif: 'Inter Variable';
-    --aw-font-heading: 'Inter Variable';
-
-    --aw-color-primary: rgb(1 97 239);
-    --aw-color-secondary: rgb(1 84 207);
-    --aw-color-accent: rgb(109 40 217);
-
-    --aw-color-text-heading: rgb(0 0 0);
-    --aw-color-text-default: rgb(16 16 16);
-    --aw-color-text-muted: rgb(16 16 16 / 66%);
-    --aw-color-bg-page: rgb(255 255 255);
-
-    --aw-color-bg-page-dark: rgb(3 6 32);
-
-    ::selection {
-      background-color: lavender;
-    }
+    color-scheme: light;
+    --aw-font-sans: system-ui, 'Segoe UI', sans-serif;
+    --aw-font-serif: Georgia, 'Times New Roman', serif;
+    --aw-font-heading: var(--aw-font-serif);
+    --aw-color-primary: hsl(10 78% 40%);
+    --aw-color-secondary: hsl(10 84% 33%);
+    --aw-color-accent: hsl(10 83% 52%);
+    --aw-color-text-heading: hsl(213 27% 12%);
+    --aw-color-text-default: hsl(214 17% 19%);
+    --aw-color-text-page: var(--aw-color-text-default);
+    --aw-color-text-muted: hsl(218 8% 38%);
+    --aw-color-bg-page: hsl(40 43% 97%);
+    --aw-color-bg-page-dark: hsl(218 18% 10%);
+    --rule: hsl(35 12% 82%);
+    --paper: hsl(0 0% 100%);
+    --ink: hsl(213 27% 12%);
+    --edge: clamp(1.25rem, 5vw, 4rem);
+    --curve: cubic-bezier(0.22, 1, 0.36, 1);
+    --radius: 0.5rem;
   }
-
   .dark {
-    --aw-font-sans: 'Inter Variable';
-    --aw-font-serif: 'Inter Variable';
-    --aw-font-heading: 'Inter Variable';
-
-    --aw-color-primary: rgb(1 97 239);
-    --aw-color-secondary: rgb(1 84 207);
-    --aw-color-accent: rgb(109 40 217);
-
-    --aw-color-text-heading: rgb(247, 248, 248);
-    --aw-color-text-default: rgb(229 236 246);
-    --aw-color-text-muted: rgb(229 236 246 / 66%);
-    --aw-color-bg-page: rgb(3 6 32);
-
-    ::selection {
-      background-color: black;
-      color: snow;
-    }
+    color-scheme: dark;
+    --aw-color-primary: hsl(15 100% 73%);
+    --aw-color-secondary: hsl(16 100% 82%);
+    --aw-color-accent: hsl(12 100% 66%);
+    --aw-color-text-heading: hsl(38 36% 95%);
+    --aw-color-text-default: hsl(40 14% 88%);
+    --aw-color-text-muted: hsl(220 13% 73%);
+    --aw-color-bg-page: var(--aw-color-bg-page-dark);
+    --rule: hsl(220 12% 27%);
   }
 </style>

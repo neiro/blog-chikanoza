@@ -75,12 +75,18 @@ export const getOpenGraphLocale = (locale: Locale): string => (locale === 'ru' ?
 export const getLocaleSwitchLinks = (url: URL) => {
   const currentLocale = getLocaleFromUrl(url);
   const basePath = stripLocaleFromPath(url.pathname);
+  if (/^\/(?:privacy|terms)\/?$/.test(basePath)) return [];
+  // Page numbers and taxonomy slugs belong to a single language.
+  const archive = /^\/(?:blog|tag|category)(?:\/|$)/.test(basePath);
   const suffix = `${url.search ?? ''}${url.hash ?? ''}`;
 
   return locales.map((locale) => ({
     locale,
     text: locale.toUpperCase(),
-    href: `${localizePath(basePath, locale)}${suffix}`,
+    href:
+      archive && locale !== currentLocale
+        ? getLocaleBlogPermalink(locale)
+        : `${localizePath(basePath, locale)}${suffix}`,
     isActive: locale === currentLocale,
   }));
 };

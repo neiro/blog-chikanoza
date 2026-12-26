@@ -14,9 +14,15 @@ const { posts, locale } = Astro.props;
 <ul>
   {
     posts.map((post) => (
-      <li class="mb-12 md:mb-20" data-lang={post.lang ?? contentDefaultLocale}>
+      <li class="entry" data-lang={post.lang ?? contentDefaultLocale}>
         <Item post={post} locale={locale} />
       </li>
     ))
   }
 </ul>
+<style>
+  .entry {
+    border-top: 1px solid var(--rule);
+    padding-block: 1.75rem;
+  }
+</style>
