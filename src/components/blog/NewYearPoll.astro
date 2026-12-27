@@ -1,0 +1,57 @@
+---
+interface Props {
+  lang: 'ru' | 'en';
+}
+const { lang } = Astro.props;
+const ru = lang === 'ru';
+const choices = [
+  ['sleep', ru ? 'Уже сплю. Голосую заранее.' : "I'm already asleep. I voted early."],
+  [
+    'midnight',
+    ru ? 'До курантов дотяну. Дальше проверяйте пульс.' : "I'll make it to midnight. After that, check for a pulse.",
+  ],
+  ['party', ru ? 'А чего, в 12 уже расходиться?' : "Wait, we're going home at midnight?"],
+];
+const key = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAAHDEEDdx5BpiQk1s';
+---
+
+<section class="not-prose my-8" data-new-year-poll data-locale={lang} data-key={key}>
+  <form>
+    <fieldset disabled>
+      <legend class="mb-3 text-xl font-bold">{ru ? 'У кого ещё так?' : 'Anyone else?'}</legend>
+      {choices.map(([value, label]) => (
+        <label class="flex items-center gap-3 py-3">
+          <input type="radio" name="choice" value={value} required class="size-5 shrink-0" />
+          <span class="grow">{label}</span>
+          <span class="font-semibold tabular-nums" data-count hidden></span>
+        </label>
+      ))}
+    </fieldset>
+    <div data-verification></div>
+    <p class="text-muted mb-2 min-h-6 text-sm" role="status" aria-live="polite"></p>
+    <button class="btn btn-primary" type="submit" disabled>
+      {ru ? 'Голосовать' : 'Vote'}
+    </button>
+    <button type="button" class="btn" hidden>
+      {ru ? 'Попробовать ещё раз' : 'Try again'}
+    </button>
+    <noscript>{ru ? 'Для голосования нужен JavaScript.' : 'Voting requires JavaScript.'}</noscript>
+  </form>
+</section>
+<script>
+  import '~/scripts/new-year-poll';
+</script>
+<style>
+  [hidden] {
+    display: none;
+  }
+  input {
+    accent-color: var(--aw-color-accent);
+  }
+  label:has(input:checked) {
+    font-weight: 600;
+  }
+  label:has(input:enabled) {
+    cursor: pointer;
+  }
+</style>

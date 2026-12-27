@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
 import manifest from '../posts.generated.json';
 import adminHtml from './admin.html';
 import adminScript from './admin.txt';
@@ -188,30 +188,7 @@ async function submit(request, env) {
   if (!(await open(env, data.postId))) fail(409, 'COMMENTS_CLOSED');
   await limit(request, env, 'submission-short', 600000, 5);
   await limit(request, env, 'submission-day', DAY, 20);
-  if (typeof data.turnstileToken !== 'string' || !data.turnstileToken || data.turnstileToken.length > 2048)
-    fail(403, 'BOT_CHECK_FAILED');
-  let verification;
-  try {
-    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(5000),
-      body: JSON.stringify({
-        secret: env.TURNSTILE_SECRET,
-        response: data.turnstileToken,
-        idempotency_key: data.submissionKey,
-      }),
-    });
-    if (!response.ok) fail(503, 'BOT_CHECK_UNAVAILABLE');
-    verification = await response.json();
-  } catch {
-    fail(503, 'BOT_CHECK_UNAVAILABLE');
-  }
-  if (
-    !verification.success ||
-    verification.hostname !== new URL(env.PUBLIC_ORIGIN).hostname ||
-    verification.action !== 'comment'
-  ) {
+  if (!(await verifyChallenge(env, data.turnstileToken, 'comment', data.submissionKey))) {
     if (await lookup(env, key, hash)) return accepted();
     fail(403, 'BOT_CHECK_FAILED');
   }
@@ -238,6 +215,90 @@ async function submit(request, env) {
   }
   return accepted();
 }
+async function verifyChallenge(env, token, action, key) {
+  if (typeof token !== 'string' || !token || token.length > 2048) fail(403, 'BOT_CHECK_FAILED');
+  try {
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(5000),
+      body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token, idempotency_key: key }),
+    });
+    if (!response.ok) fail(503, 'BOT_CHECK_UNAVAILABLE');
+    const result = await response.json();
+    return (
+      result.success === true && result.hostname === new URL(env.PUBLIC_ORIGIN).hostname && result.action === action
+    );
+  } catch {
+    fail(503, 'BOT_CHECK_UNAVAILABLE');
+  }
+}
+
+const pollId = 'new-year-sleep-2026';
+const choices = ['sleep', 'midnight', 'party'];
+const pollCookie = '__Host-ny26';
+
+async function poll(request, env) {
+  post(pollId);
+  const voting = request.method === 'POST';
+  if (!voting && request.method !== 'GET') fail(405, 'METHOD_NOT_ALLOWED');
+  if (voting) {
+    requireOrigin(request, env.PUBLIC_ORIGIN);
+    await limit(request, env, 'poll-minute', 60000, 10);
+  }
+  if (!env.TURNSTILE_SECRET) fail(503, 'NOT_CONFIGURED');
+
+  const key = new TextEncoder().encode(await hmac(env.RATE_SECRET, 'cookie:' + pollId));
+  const raw = request.headers
+    .get('Cookie')
+    ?.split(/;\s*/)
+    .find((c) => c.startsWith(pollCookie + '='));
+  let voter;
+  if (raw) {
+    try {
+      const { payload } = await jwtVerify(raw.slice(pollCookie.length + 1), key, {
+        algorithms: ['HS256'],
+        audience: pollId,
+        requiredClaims: ['sub', 'exp'],
+      });
+      if (UUID.test(payload.sub)) voter = payload.sub;
+    } catch {
+      // Only a new page read can replace an invalid or expired identity.
+    }
+  }
+  const headers = {};
+  if (!voter) {
+    if (voting) fail(403, 'POLL_COOKIE_REQUIRED');
+    voter = crypto.randomUUID();
+    const cookie = await new SignJWT({})
+      .setProtectedHeader({ alg: 'HS256' })
+      .setAudience(pollId)
+      .setSubject(voter)
+      .setExpirationTime('365d')
+      .sign(key);
+    headers['Set-Cookie'] = pollCookie + '=' + cookie + '; Max-Age=31536000; Path=/; Secure; HttpOnly; SameSite=Strict';
+  }
+  const hash = await digest(pollId + ':' + voter);
+  if (voting) {
+    const data = await body(request, ['choice', 'turnstileToken']);
+    if (!choices.includes(data.choice)) fail(400, 'VALIDATION_ERROR');
+    if (!(await verifyChallenge(env, data.turnstileToken, 'new_year_poll', crypto.randomUUID())))
+      fail(403, 'BOT_CHECK_FAILED');
+    await env.DB.prepare(
+      'INSERT INTO poll_votes(poll_id,voter,choice) VALUES(?,?,?) ON CONFLICT(poll_id,voter) DO NOTHING'
+    )
+      .bind(pollId, hash, data.choice)
+      .run();
+  }
+  const { results } = await env.DB.prepare(
+    'SELECT choice,COUNT(*) AS n,MAX(voter=?) AS mine FROM poll_votes WHERE poll_id=? GROUP BY choice'
+  )
+    .bind(hash, pollId)
+    .all();
+  const counts = choices.map((choice) => results.find((r) => r.choice === choice)?.n ?? 0);
+  return json({ counts, choice: results.find((r) => r.mine)?.choice ?? null }, 200, headers);
+}
+
 async function readComments(url, env) {
   const id = url.searchParams.get('postId');
   post(id);
@@ -501,6 +562,7 @@ export default {
         const key = await hmac(env.RATE_SECRET, 'edge:' + address(request));
         if (!(await limiter.limit({ key })).success) fail(429, 'RATE_LIMIT');
       }
+      if (url.pathname === PREFIX + '/polls/' + pollId) return await poll(request, env);
       if (url.pathname === PREFIX + '/comments') {
         if (request.method === 'GET') return await readComments(url, env);
         if (request.method === 'POST') return await submit(request, env);

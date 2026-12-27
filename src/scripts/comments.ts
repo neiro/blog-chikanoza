@@ -1,14 +1,6 @@
-export {};
+import { loadTurnstile } from './turnstile';
 type Item = { id: string; authorName: string; body: string; createdAt: number };
 type Translation = { commentId: string; status: string; text?: string };
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (element: HTMLElement, options: Record<string, unknown>) => string;
-      reset: (id: string) => void;
-    };
-  }
-}
 const words = {
   ru: {
     loading: 'Загружаем комментарии…',
@@ -41,31 +33,6 @@ const words = {
     refresh: 'Verification failed or expired. Try again. Your text will stay in the form.',
   },
 };
-let turnstileLoad: Promise<void> | undefined;
-function loadTurnstile() {
-  if (window.turnstile) return Promise.resolve();
-  if (!turnstileLoad)
-    turnstileLoad = new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      const finish = (loaded: boolean) => {
-        clearTimeout(timer);
-        script.onload = null;
-        script.onerror = null;
-        if (loaded && window.turnstile) return resolve();
-        script.remove();
-        reject(new Error('BOT_CHECK_UNAVAILABLE'));
-      };
-      const timer = setTimeout(() => finish(false), 15_000);
-      script.onload = () => finish(true);
-      script.onerror = () => finish(false);
-      document.head.append(script);
-    }).finally(() => {
-      turnstileLoad = undefined;
-    });
-  return turnstileLoad;
-}
 function setup() {
   document.querySelectorAll<HTMLElement>('[data-comments]').forEach((root) => {
     if (root.dataset.ready) return;

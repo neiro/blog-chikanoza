@@ -6,7 +6,7 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
 import { decision, queue, display } from '../../scripts/comments/moderate.mjs';
 
-let mf, db, worker, cleanup, env, key, publicKey;
+let mf, db, worker, pollWorker, cleanup, env, key, publicKey;
 let calls = 0,
   verification = true,
   aiCalls = 0;
@@ -16,7 +16,7 @@ const adminOrigin = 'https://comments-admin.chikanoza.com';
 const topic = 'post-16-10-2026';
 const secret = 'test-only-rate-secret-never-used-in-production-1234';
 before(async () => {
-  const result = await build({
+  const options = {
     entryPoints: ['workers/comments/src/index.js'],
     bundle: true,
     format: 'esm',
@@ -24,7 +24,25 @@ before(async () => {
     target: 'es2022',
     write: false,
     loader: { '.html': 'text', '.txt': 'text', '.css': 'text' },
+  };
+  const result = await build(options);
+  const pollBundle = await build({
+    ...options,
+    plugins: [
+      {
+        name: 'published-poll-fixture',
+        setup(builder) {
+          builder.onLoad({ filter: /posts\.generated\.json$/ }, () => ({
+            loader: 'json',
+            contents: JSON.stringify({ posts: [{ postId: 'new-year-sleep-2026' }] }),
+          }));
+        },
+      },
+    ],
   });
+  pollWorker = (
+    await import('data:text/javascript;base64,' + Buffer.from(pollBundle.outputFiles[0].text).toString('base64'))
+  ).default;
   const code = result.outputFiles[0].text;
   const module = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
   worker = module.default;
@@ -42,6 +60,7 @@ before(async () => {
   db = await mf.getD1Database('DB');
   await db.exec(await readFile('workers/comments/migrations/0001_comments.sql', 'utf8'));
   await db.exec(await readFile('workers/comments/migrations/0002_local_moderation.sql', 'utf8'));
+  await db.exec(await readFile('workers/comments/migrations/0003_poll_votes.sql', 'utf8'));
   const pair = await generateKeyPair('RS256');
   key = pair.privateKey;
   publicKey = await exportJWK(pair.publicKey);
@@ -65,6 +84,7 @@ before(async () => {
   };
 });
 beforeEach(async () => {
+  await db.exec('DELETE FROM poll_votes');
   await db.exec(
     'DELETE FROM submission_keys;\nDELETE FROM comments;\nDELETE FROM counters;\nDELETE FROM settings;\nDELETE FROM translation_leases;\nDELETE FROM translation_budget;'
   );
@@ -104,8 +124,8 @@ function payload(overrides = {}) {
     ...overrides,
   };
 }
-async function request(path, method = 'GET', data, headers = {}, host = origin) {
-  const response = await worker.fetch(
+async function request(path, method = 'GET', data, headers = {}, host = origin, target = worker) {
+  const response = await target.fetch(
     new Request(host + path, {
       method,
       headers: {
@@ -120,6 +140,102 @@ async function request(path, method = 'GET', data, headers = {}, host = origin) 
   return { status: response.status, data: await response.json(), headers: response.headers };
 }
 const send = (data = payload(), headers) => request('/api/comments/v1/comments', 'POST', data, headers);
+const pollPath = '/api/comments/v1/polls/new-year-sleep-2026';
+const poll = (cookie = '', choice, headers = {}) =>
+  request(
+    pollPath,
+    choice ? 'POST' : 'GET',
+    choice ? { choice, turnstileToken: crypto.randomUUID() } : undefined,
+    { Cookie: cookie, ...headers },
+    origin,
+    pollWorker
+  );
+const pollIdentity = async () => {
+  const result = await poll();
+  assert.equal(result.status, 200);
+  const cookie = result.headers.get('set-cookie');
+  assert.match(cookie, /Secure; HttpOnly; SameSite=Strict/);
+  return cookie.split(';')[0];
+};
+const pollOk = { success: true, hostname: 'chikanoza.com', action: 'new_year_poll' };
+
+test('Poll: two browsers on the same Wi-Fi count independently, even after a language or address change', async () => {
+  verification = pollOk;
+  const first = await pollIdentity();
+  const second = await pollIdentity();
+  assert.notEqual(first, second);
+  assert.deepEqual((await poll(first, 'sleep')).data, { counts: [1, 0, 0], choice: 'sleep' });
+  assert.deepEqual((await poll(second, 'party')).data, { counts: [1, 0, 1], choice: 'party' });
+  const again = await poll(first, 'midnight', { 'CF-Connecting-IP': '192.0.2.77', 'Accept-Language': 'en' });
+  assert.deepEqual(again.data, { counts: [1, 0, 1], choice: 'sleep' });
+  assert.deepEqual((await poll(first)).data, again.data);
+  assert.equal((await poll(second)).data.choice, 'party');
+});
+
+test('Poll: a draft is not addressable before publication', async () => {
+  const { posts } = JSON.parse(await readFile('workers/comments/posts.generated.json', 'utf8'));
+  const published = posts.some((post) => post.postId === 'new-year-sleep-2026');
+  assert.equal((await request(pollPath)).status, published ? 200 : 404);
+  if (!published) assert.equal((await request(pollPath, 'POST', {})).status, 404);
+});
+
+test('Poll: an expired identity cannot cast a vote', async (t) => {
+  const cookie = await pollIdentity();
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 366 * 86400000 });
+  verification = pollOk;
+  assert.equal((await poll(cookie, 'party')).status, 403);
+  assert.equal(calls, 0);
+  assert.equal((await db.prepare('SELECT count(*) AS n FROM poll_votes').first()).n, 0);
+});
+
+test('Poll: simultaneous retries preserve the first accepted choice', async () => {
+  verification = pollOk;
+  const cookie = await pollIdentity();
+  const two = await Promise.all([poll(cookie, 'sleep'), poll(cookie, 'party')]);
+  assert.deepEqual(
+    two.map((r) => r.status),
+    [200, 200]
+  );
+  assert.equal(two[0].data.choice, two[1].data.choice);
+  assert.equal((await db.prepare('SELECT count(*) AS n FROM poll_votes').first()).n, 1);
+});
+
+test('Poll: reject missing or altered identities, another origin, invalid choices and other challenge actions', async () => {
+  const cookie = await pollIdentity();
+  assert.equal((await poll('', 'sleep')).status, 403);
+  assert.equal((await poll(cookie + 'invalid', 'sleep')).status, 403);
+  assert.equal((await poll(cookie, 'sleep', { Origin: 'https://example.org' })).status, 403);
+  assert.equal((await poll(cookie, 'unknown')).status, 400);
+  assert.equal(calls, 0);
+  assert.equal((await poll(cookie, 'sleep')).status, 403);
+  verification = { ...pollOk, hostname: 'example.org' };
+  assert.equal((await poll(cookie, 'sleep')).status, 403);
+  verification = false;
+  assert.equal((await poll(cookie, 'sleep')).status, 403);
+  verification = 'timeout';
+  assert.equal((await poll(cookie, 'sleep')).status, 503);
+  assert.deepEqual((await poll(cookie)).data, { counts: [0, 0, 0], choice: null });
+});
+
+test('Poll: IP quota restricts bursts, not a second device, and does not share the comment quota', async () => {
+  verification = pollOk;
+  const cookie = await pollIdentity();
+  const now = Date.now();
+  const bucket = Math.floor(now / 60000);
+  const originalNow = Date.now;
+  try {
+    Date.now = () => now;
+    for (let i = 0; i < 10; i++) assert.equal((await poll(cookie, 'sleep')).status, 200);
+    const second = await pollIdentity();
+    assert.equal((await poll(second, 'party')).status, 429);
+    Date.now = () => (bucket + 1) * 60000;
+    assert.equal((await poll(second, 'party')).status, 200);
+    verification = true;
+    assert.equal((await send()).status, 202);
+  } finally {
+    Date.now = originalNow;
+  }
+});
 async function seed(status = 'approved', body = 'Привет, товарищ!', created = Date.now()) {
   const id = crypto.randomUUID();
   await db

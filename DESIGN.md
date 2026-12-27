@@ -26,6 +26,8 @@ Use published images only. Keep both themes, article URLs and translation pairs.
 
 ## Decisions log
 
+2026-12-27: The New Year poll uses native radio buttons, one vote button and inline totals. Readers can retry verification without losing the selection. Both languages share the same results.
+
 2026-12-26: Put the author and the journal before the engineering profile. Readers can reach the archive from any page.
 
 | Component         | Location       | States                                                                                          |
