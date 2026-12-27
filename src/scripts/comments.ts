@@ -49,13 +49,20 @@ function loadTurnstile() {
       const script = document.createElement('script');
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => {
-        turnstileLoad = undefined;
+      const finish = (loaded: boolean) => {
+        clearTimeout(timer);
+        script.onload = null;
+        script.onerror = null;
+        if (loaded && window.turnstile) return resolve();
         script.remove();
         reject(new Error('BOT_CHECK_UNAVAILABLE'));
       };
+      const timer = setTimeout(() => finish(false), 15_000);
+      script.onload = () => finish(true);
+      script.onerror = () => finish(false);
       document.head.append(script);
+    }).finally(() => {
+      turnstileLoad = undefined;
     });
   return turnstileLoad;
 }
