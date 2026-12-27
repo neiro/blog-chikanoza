@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "postId": "new-year-sleep-2026",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "До меня дошло",
+          "canonicalPath": "/ru/27-12-2026"
+        },
+        "en": {
+          "title": "It finally hit me",
+          "canonicalPath": "/27-12-2026-en"
+        }
+      }
+    },
+    {
       "postId": "christmas-2026",
       "originalLocale": "ru",
       "variants": {
