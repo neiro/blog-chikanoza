@@ -49,13 +49,8 @@ const ru = locale === 'ru';
         </label>
       </div>
       <p class="text-sm text-muted">
-        {ru
-          ? 'Имя видно всем. Комментарий появится после проверки. Не указывайте личные данные.'
-          : 'Your name is public. Comments appear after review. Do not include private information.'}
+        {ru ? 'Сначала читаю я. Потом - все остальные.' : 'I read it first. Then everyone else.'}
       </p>
-      <a class="underline" href={ru ? '/ru/privacy/' : '/privacy/'}>
-        {ru ? 'Как хранятся комментарии' : 'How comments are stored'}
-      </a>
       <div data-challenge />
       <button type="button" class="underline" data-reset-challenge hidden>
         {ru ? 'Повторить проверку' : 'Retry verification'}
