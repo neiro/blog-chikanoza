@@ -23,7 +23,7 @@ const words = {
     original: 'Показать оригинал',
     translated: 'Машинный перевод',
     unavailable: 'Перевод сейчас недоступен.',
-    refresh: 'Обновите проверку и попробуйте ещё раз.',
+    refresh: 'Проверка не прошла или истекла. Повторите её, текст останется в форме.',
   },
   en: {
     loading: 'Loading comments…',
@@ -38,7 +38,7 @@ const words = {
     original: 'Show original',
     translated: 'Machine translation',
     unavailable: 'Translation is currently unavailable.',
-    refresh: 'Refresh the verification and try again.',
+    refresh: 'Verification failed or expired. Try again. Your text will stay in the form.',
   },
 };
 let turnstileLoad: Promise<void> | undefined;
@@ -71,6 +71,7 @@ function setup() {
     const form = select<HTMLFormElement>('[data-comment-form]');
     const more = select<HTMLButtonElement>('[data-more]');
     const retry = select<HTMLButtonElement>('[data-retry]');
+    const resetChallenge = select<HTMLButtonElement>('[data-reset-challenge]');
     const auto = select<HTMLInputElement>('[data-auto-translate]');
     const postId = root.dataset.postId!;
     const endpoint = '/api/comments/v1';
@@ -200,6 +201,11 @@ function setup() {
         busy = false;
       }
     }
+    function offerRetry() {
+      token = '';
+      resetChallenge.hidden = false;
+      status.textContent = t.refresh;
+    }
     async function challenge() {
       if (widget || challengeStarting || !enabled) return;
       if (!root.dataset.siteKey) {
@@ -217,22 +223,34 @@ function setup() {
           language: locale,
           callback: (value: string) => {
             token = value;
+            resetChallenge.hidden = true;
+            if (status.textContent === t.refresh || status.textContent === t.bot) status.textContent = '';
           },
-          'expired-callback': () => {
-            token = '';
-          },
-          'error-callback': () => {
-            token = '';
-            status.textContent = t.refresh;
-          },
+          'expired-callback': offerRetry,
+          'timeout-callback': offerRetry,
+          'error-callback': offerRetry,
         });
       } catch {
-        status.textContent = t.failed;
+        offerRetry();
       } finally {
         challengeStarting = false;
       }
     }
-    form.addEventListener('focusin', () => void challenge());
+    resetChallenge.onclick = () => {
+      if (busy || challengeStarting || !enabled) return;
+      token = '';
+      resetChallenge.hidden = true;
+      status.textContent = t.bot;
+      if (!widget) return void challenge();
+      try {
+        window.turnstile!.reset(widget);
+      } catch {
+        offerRetry();
+      }
+    };
+    form.addEventListener('focusin', (event) => {
+      if (event.target !== resetChallenge && resetChallenge.hidden) void challenge();
+    });
     form.addEventListener('input', () => {
       submissionKey = crypto.randomUUID();
     });
@@ -252,6 +270,10 @@ function setup() {
         return;
       }
       if (!token) {
+        if (!resetChallenge.hidden) {
+          resetChallenge.focus();
+          return;
+        }
         status.textContent = t.bot;
         void challenge();
         return;
@@ -284,7 +306,8 @@ function setup() {
         busy = false;
         submit.disabled = false;
         token = '';
-        if (widget) window.turnstile?.reset(widget);
+        if (status.textContent === t.refresh) offerRetry();
+        else if (widget) window.turnstile?.reset(widget);
       }
     };
     auto.onchange = () => {

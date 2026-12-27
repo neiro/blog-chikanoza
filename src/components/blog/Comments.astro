@@ -57,6 +57,9 @@ const ru = locale === 'ru';
         {ru ? 'Как хранятся комментарии' : 'How comments are stored'}
       </a>
       <div data-challenge />
+      <button type="button" class="underline" data-reset-challenge hidden>
+        {ru ? 'Повторить проверку' : 'Retry verification'}
+      </button>
       <button type="submit" class="btn btn-primary">
         {ru ? 'Отправить' : 'Submit'}
       </button>
