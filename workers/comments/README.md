@@ -1,6 +1,6 @@
 # Comments service
 
-The website stays static. This Worker serves `/api/comments/v1/*` on the public host and a separate Access-protected administration host. The frontend is disabled until `PUBLIC_COMMENTS_ENABLED=true` is set for the Astro build.
+The website stays static. The production Worker serves only `chikanoza.com/api/comments/v1/*`. The owner moderates comments from a private folder on a Windows PC. There is no public admin route. Production builds include the form unless `PUBLIC_COMMENTS_ENABLED=false`. The Worker controls when the form accepts comments.
 
 ## Local verification
 
@@ -20,15 +20,19 @@ For a local UI, run `npm run comments:migrate:local`, copy `.dev.vars.example` t
 ## Production setup
 
 1. Sign in with `npx wrangler login`. Confirm the intended account with `npx wrangler whoami`.
-2. Create separate production and preview D1 databases. Replace the two zero-placeholder IDs in `wrangler.jsonc`. Do not use the same database in both environments.
+2. Use the existing separate production and preview D1 bindings. Never reuse the production ID in preview.
 3. Create a Turnstile widget restricted to the public hostname. Set its public site key as `PUBLIC_TURNSTILE_SITE_KEY` for Astro. Set `TURNSTILE_SECRET` using Wrangler secrets for the selected environment.
-4. Set a random `RATE_SECRET` of at least 32 characters. It protects both rate keys and session-specific CSRF tokens. Set `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and `ADMIN_EMAIL` privately using Wrangler secrets. Do not put real secrets in examples, commits or frontend environment variables.
-5. Protect the entire admin hostname with an Access application restricted to the owner's email. The approved address was supplied in the task, but is not embedded in source code. Protect scripts, styles and `/api/*`, not just the root page.
-6. Verify the existing site's deployment before attaching the Worker route. Assign only `chikanoza.com/api/comments/v1/*` and the separate administrative hostname. Do not replace the static site's routes. Keep workers.dev and preview URLs disabled.
+4. Keep a random `RATE_SECRET` of at least 32 characters in Worker secrets. Never put secrets in commits or frontend variables.
+5. Keep `ADMIN_ORIGIN` unset in production. The old Access handler is only for local tests. The owner chose not to activate Zero Trust.
+6. Confirm the existing static site before attaching the API route. Keep workers.dev and preview URLs disabled.
 7. Apply migrations to the explicitly selected database. Build the site to update `posts.generated.json`, then deploy the Worker with writes and translation disabled. A missing manifest post fails closed.
 8. Export and restore a backup into an empty isolated preview database. Confirm row counts and statuses. Record the private backup directory, access permissions, seven-day retention procedure and daily operator schedule. Reapply deletions from the private deletion ledger after any restore. Production is not ready without this evidence.
 9. Configure the available Cloudflare edge rate controls before allowing writes. The Worker quotas are exact after requests reach D1, but do not prevent a distributed attacker from consuming read/request allowances. Do not enable a paid plan as a shortcut.
-10. Set `PUBLIC_COMMENTS_ENABLED=true` for the website build. Enable `COMMENTS_WRITES_ENABLED=true` in the Worker only after a real Turnstile test. A moderator must accept and then hide a harmless test comment.
+10. Deploy with writes closed first. To test a single topic, pass `--var COMMENTS_WRITES_ENABLED:pilot:christmas-2026` to Wrangler. Confirm a real Turnstile submission, approve it, verify both languages and hide it. Only then enable all topics with `COMMENTS_WRITES_ENABLED=true`.
+
+## Local moderation
+
+Copy `scripts/comments/moderate.mjs` next to the private backup service's `wrangler.jsonc`, which binds only the production database as `DB`. Start Node from the trusted project root with the private script path. Pass `--check` to confirm access without changing data. The menu uses the owner's existing Wrangler session. It does not open a port. Use 6 for pending comments, 7 for published ones, 8 for rejected ones and 9 for hidden ones. Select a row, then the action. Press Enter to cancel. Use * to stop or resume submissions globally. Cloudflare still enforces the Worker gate.
 
 ## Translation
 
@@ -48,4 +52,4 @@ Set `COMMENTS_WRITES_ENABLED=false` to stop submissions. Set `COMMENTS_TRANSLATI
 
 ## Known deployment prerequisites
 
-Cloudflare CLI was not authenticated during implementation. Real database IDs, Turnstile keys, Access application, private backup target, edge rate controls and AI quality approval require account-side setup. Placeholders intentionally keep deployment incomplete and writes closed. Do not describe dry-run or local tests as a live release.
+The owner needs an active Wrangler login on the PC for moderation and backups. Visitors do not need the PC online. Leave automatic translation off until the owner approves its quality and cost.

@@ -124,11 +124,17 @@ function cursor(value, topic) {
 }
 const makeCursor = (row, topic) =>
   encode(new TextEncoder().encode(JSON.stringify({ p: topic, t: row.created_at, id: row.id })));
+function canWrite(env, id) {
+  const gate = env.COMMENTS_WRITES_ENABLED;
+  return Boolean(env.TURNSTILE_SECRET) && (gate === 'true' || gate === 'pilot:' + id);
+}
+function closed(env, id) {
+  return env.DB.prepare("SELECT 1 FROM settings WHERE key IN ('writes', ?) AND value='closed' LIMIT 1").bind(
+    'closed:' + id
+  );
+}
 async function open(env, id) {
-  if (env.COMMENTS_WRITES_ENABLED !== 'true' || !env.TURNSTILE_SECRET) return false;
-  return !(await env.DB.prepare("SELECT 1 FROM settings WHERE key IN ('writes', ?) AND value='closed'")
-    .bind('closed:' + id)
-    .first());
+  return canWrite(env, id) && !(await closed(env, id).first());
 }
 function address(request) {
   const ip = request.headers.get('CF-Connecting-IP');
@@ -236,16 +242,15 @@ async function readComments(url, env) {
   const id = url.searchParams.get('postId');
   post(id);
   const after = cursor(url.searchParams.get('cursor'), id);
-  const rows = await env.DB.prepare(
+  const query = env.DB.prepare(
     "SELECT id,author_name,body,created_at FROM comments WHERE post_id=? AND status='approved' AND (created_at>? OR (created_at=? AND id>?)) ORDER BY created_at,id LIMIT 21"
-  )
-    .bind(id, after?.t ?? -1, after?.t ?? -1, after?.id ?? '')
-    .all();
+  ).bind(id, after?.t ?? -1, after?.t ?? -1, after?.id ?? '');
+  const [rows, gate] = canWrite(env, id) ? await env.DB.batch([query, closed(env, id)]) : [await query.all()];
   const page = rows.results.slice(0, 20);
   return json({
     items: page.map((r) => ({ id: r.id, authorName: r.author_name, body: r.body, createdAt: r.created_at })),
     nextCursor: rows.results.length > 20 ? makeCursor(page.at(-1), id) : null,
-    submissionEnabled: await open(env, id),
+    submissionEnabled: Boolean(gate && gate.results.length === 0),
     translationEnabled: env.COMMENTS_TRANSLATION_ENABLED === 'true',
   });
 }
@@ -490,6 +495,12 @@ export default {
       const url = new URL(request.url);
       if (url.origin === env.ADMIN_ORIGIN) return await admin(request, url, env);
       if (url.origin !== env.PUBLIC_ORIGIN) fail(403, 'HOST_DENIED');
+      if (env.EDGE_LIMIT_REQUIRED === 'true') {
+        const limiter = request.method === 'GET' ? env.READ_LIMIT : env.WRITE_LIMIT;
+        if (!limiter) fail(503, 'SERVICE_UNAVAILABLE');
+        const key = await hmac(env.RATE_SECRET, 'edge:' + address(request));
+        if (!(await limiter.limit({ key })).success) fail(429, 'RATE_LIMIT');
+      }
       if (url.pathname === PREFIX + '/comments') {
         if (request.method === 'GET') return await readComments(url, env);
         if (request.method === 'POST') return await submit(request, env);

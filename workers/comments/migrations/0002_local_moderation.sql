@@ -1,0 +1,1 @@
+CREATE TRIGGER IF NOT EXISTS apply_owner_decision AFTER INSERT ON moderation_events WHEN NEW.actor='owner-pc' BEGIN UPDATE comments SET status=NEW.new_status,version=version+1,updated_at=NEW.created_at WHERE id=NEW.comment_id AND status=NEW.old_status; SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'VERSION_CONFLICT') END; END;

@@ -6,7 +6,8 @@ interface Props {
   locale: Locale;
 }
 const { post, locale } = Astro.props;
-const enabled = import.meta.env.PUBLIC_COMMENTS_ENABLED === 'true';
+const enabled = (import.meta.env.PUBLIC_COMMENTS_ENABLED ?? String(import.meta.env.PROD)) === 'true';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAAHDEEDdx5BpiQk1s';
 const ru = locale === 'ru';
 ---
 
@@ -17,7 +18,7 @@ const ru = locale === 'ru';
     data-comments
     data-post-id={post.translationKey}
     data-locale={locale}
-    data-site-key={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ''}
+    data-site-key={siteKey}
   >
     <h2 class="text-2xl font-bold mb-6">{ru ? 'Комментарии' : 'Comments'}</h2>
     <p data-status role="status" aria-live="polite" />

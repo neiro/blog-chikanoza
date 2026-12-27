@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
+import { decision, queue, display } from '../../scripts/comments/moderate.mjs';
 
 let mf, db, worker, cleanup, env, key, publicKey;
 let calls = 0,
@@ -40,6 +41,7 @@ before(async () => {
   );
   db = await mf.getD1Database('DB');
   await db.exec(await readFile('workers/comments/migrations/0001_comments.sql', 'utf8'));
+  await db.exec(await readFile('workers/comments/migrations/0002_local_moderation.sql', 'utf8'));
   const pair = await generateKeyPair('RS256');
   key = pair.privateKey;
   publicKey = await exportJWK(pair.publicKey);
@@ -346,6 +348,59 @@ test('C11 rejects expired JWT and a signed token for another application', async
   );
 });
 
+test('Local decisions change the shared feed and journal together, never twice', async () => {
+  const id = await seed('pending');
+  const list = () => request('/api/comments/v1/comments?postId=' + topic);
+  const pending = await db.prepare(queue('pending')).first();
+  assert.equal(pending.id, id);
+  assert.equal((await list()).data.items.length, 0);
+  for (const [action, state] of [
+    ['reject', 'rejected'],
+    ['requeue', 'pending'],
+    ['approve', 'approved'],
+    ['hide', 'hidden'],
+    ['restore', 'approved'],
+  ]) {
+    const row = await db.prepare('SELECT * FROM comments WHERE id=?').bind(id).first();
+    const sql = decision(row, action);
+    assert.ok(await db.prepare(sql).first());
+    assert.equal(await db.prepare(sql).first(), null);
+    assert.equal((await list()).data.items.length, state === 'approved' ? 1 : 0);
+    assert.equal((await db.prepare(queue(state)).first()).version, row.version + 1);
+  }
+  assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM moderation_events WHERE actor='owner-pc'").first('n'), 5);
+  assert.throws(() => decision({ ...pending, id: "' OR 1=1" }, 'approve'));
+  assert.throws(() => decision(pending, 'restore'));
+  assert.throws(() => queue('unknown'));
+  assert.equal(display('a\u001b[31mb\ncd'), 'ab cd');
+});
+
+test('Production has no admin origin and applies edge limits before D1', async () => {
+  delete env.ADMIN_ORIGIN;
+  assert.equal((await request('/api/session', 'GET', undefined, {}, adminOrigin)).status, 403);
+  env.EDGE_LIMIT_REQUIRED = 'true';
+  const path = '/api/comments/v1/comments?postId=' + topic;
+  assert.equal((await request(path)).status, 503);
+  env.READ_LIMIT = { limit: async ({ key }) => ({ success: key.length === 0 }) };
+  env.WRITE_LIMIT = env.READ_LIMIT;
+  assert.equal((await request(path)).status, 429);
+  assert.equal((await request(path, 'POST', {})).status, 429);
+  env.READ_LIMIT = { limit: async () => ({ success: true }) };
+  assert.equal((await request(path)).status, 200);
+});
+
+test('A launch pilot accepts only the chosen discussion with a valid Turnstile result', async () => {
+  env.COMMENTS_WRITES_ENABLED = 'pilot:christmas-2026';
+  const pilot = { postId: 'christmas-2026' };
+  assert.equal((await send()).status, 409);
+  assert.equal((await request('/api/comments/v1/comments?postId=' + topic)).data.submissionEnabled, false);
+  assert.equal((await request('/api/comments/v1/comments?postId=' + pilot.postId)).data.submissionEnabled, true);
+  verification = false;
+  assert.equal((await send(payload(pilot))).status, 403);
+  verification = true;
+  assert.equal((await send(payload(pilot))).status, 202);
+});
+
 test('P01 warm local D1 GET p95 with ten concurrent readers', async () => {
   await seed();
   const path = '/api/comments/v1/comments?postId=' + topic;
@@ -364,7 +419,9 @@ test('P01 warm local D1 GET p95 with ten concurrent readers', async () => {
   }
   timings.sort((a, b) => a - b);
   const p95 = timings[Math.ceil(timings.length * 0.95) - 1];
-  console.log(`P01 local loopback D1: n=${timings.length}, concurrency=10, p95=${p95.toFixed(1)}ms, errors=0`);
+  console.log(
+    `P01 local loopback D1: n=${timings.length}, concurrency=10, p95=${p95.toFixed(1)}ms, max=${timings.at(-1).toFixed(1)}ms, errors=0`
+  );
   assert.ok(p95 < 800, `Local p95 ${p95}ms exceeds target`);
 });
 test('T01 translation is cached and original is retained', async () => {
