@@ -4,6 +4,10 @@
   "description": "Personal website and blog of Vyacheslav Redkin.",
   "type": "module",
   "packageManager": "npm@11.21.3",
+  "allowScripts": {
+    "esbuild": false,
+    "workerd": false
+  },
   "engines": {
     "node": "^24.22.1 || >=26.14.0"
   },
