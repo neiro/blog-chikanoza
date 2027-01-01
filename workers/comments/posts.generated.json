@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "postId": "pajama-new-year-2027",
+      "originalLocale": "ru",
+      "variants": {
+        "ru": {
+          "title": "Три базара и одна ёлка на потолке",
+          "canonicalPath": "/ru/01-01-2027"
+        },
+        "en": {
+          "title": "Three Christmas tree markets and one tree on the ceiling",
+          "canonicalPath": "/01-01-2027-en"
+        }
+      }
+    },
+    {
       "postId": "new-year-sleep-2026",
       "originalLocale": "ru",
       "variants": {
